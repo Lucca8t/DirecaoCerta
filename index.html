@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1d4ed8">
-  <title>Início — Site da Empresa</title>
+  <title>Abriu o processo? — Site da Empresa</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -19,36 +19,32 @@
 
   <main id="conteudo-principal" class="container">
     <section class="card" aria-labelledby="titulo-pagina">
-      <!-- EDITE AQUI: PÁGINA [abriu o processo] -->
-      <h1 id="titulo-pagina">Você já abriu o processo?</h1>
-      <p class="subtitulo">
-        Escolha uma das opções abaixo para continuar.
-      </p>
+      <!-- EDITE AQUI: PÁGINA INICIAL (ex-Pagina1.html) -->
+      <h1 id="titulo-pagina">Comece me esclarecendo, você já abriu o seu processo de CNH??</h1>
 
       <!--
         CONEXÕES DESTA PÁGINA:
-        - Botão 1 -> renova.html
-        - Botão 2 -> primeiro.html
-        Edite o texto dos botões e o atributo data-escolha conforme o que quiser registrar na planilha.
+        - Sim -> Processo.html
+        - Não -> Link.html
       -->
       <div class="acoes-escolha">
         <a
           class="btn btn-primario btn-grande"
-          href="renova.html"
-          data-passo="Abriu o processo"
-          data-escolha="Renova"
+          href="Processo.html"
+          data-passo="Processo"
+          data-escolha="Com Processo"
           data-reiniciar="true"
         >
-          Renovação
+          Sim
         </a>
         <a
           class="btn btn-secundario btn-grande"
-          href="primeiro.html"
-          data-passo="Abriu o processo"
-          data-escolha="Primeiro"
+          href="Link.html"
+          data-passo="Processo"
+          data-escolha="Sem Processo"
           data-reiniciar="true"
         >
-          Primeiro processo
+          Não
         </a>
       </div>
     </section>

@@ -380,9 +380,11 @@
 
   try {
     const origem = sessionStorage.getItem(CHAVE_ORIGEM_DADOS);
-    if (origem === 'dados.html' || origem === 'dados2.html') {
+    if (origem === 'Renovacao.html' || origem === 'Primeira.html') {
+      const linkEtapa = document.getElementById('link-etapa-dados');
       const linkAlterar = document.getElementById('link-alterar-dados');
       const linkVoltar = document.getElementById('link-voltar-dados');
+      if (linkEtapa) linkEtapa.setAttribute('href', origem);
       if (linkAlterar) linkAlterar.setAttribute('href', origem);
       if (linkVoltar) linkVoltar.setAttribute('href', origem);
     }

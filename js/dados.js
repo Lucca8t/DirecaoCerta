@@ -79,7 +79,7 @@
 
     try {
       sessionStorage.setItem(CHAVE_DADOS, JSON.stringify(dadosCliente));
-      const origem = document.body.getAttribute('data-origem') || 'dados.html';
+      const origem = document.body.getAttribute('data-origem') || 'Renovacao.html';
       sessionStorage.setItem('direcaoCerta_origemDados', origem);
     } catch (err) {
       mostrarErro(

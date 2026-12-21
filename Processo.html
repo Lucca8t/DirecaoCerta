@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1d4ed8">
-  <title>Renovação — Site da Empresa</title>
+  <title>Tipo de Processo — Site da Empresa</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -19,27 +19,39 @@
 
   <main id="conteudo-principal" class="container">
     <section class="card" aria-labelledby="titulo-pagina">
-      <!-- EDITE AQUI: PÁGINA [renova] -->
-      <h1 id="titulo-pagina">Informações sobre Renovação</h1>
+      <!-- EDITE AQUI: PÁGINA [Processo.html] -->
+      <h1 id="titulo-pagina">Qual é o seu tipo de processo?</h1>
       <p class="subtitulo">
-        Escreva aqui o texto, orientações ou pergunta desta etapa.
+        Escolha uma das opções abaixo para continuar.
       </p>
 
       <!--
-        CONEXÃO DESTA PÁGINA:
-        - Avança para -> abriu.html
-        - Volta para  -> index.html
+        CONEXÕES DESTA PÁGINA:
+        - Opção 1 -> Renovacao.html
+        - Opção 2 -> Primeira.html
+        - Voltar  -> index.html
       -->
+      <div class="acoes-escolha">
+        <a
+          class="btn btn-primario btn-grande"
+          href="Renovacao.html"
+          data-passo="Tipo de processo"
+          data-escolha="Renovação"
+        >
+          Renovação
+        </a>
+        <a
+          class="btn btn-secundario btn-grande"
+          href="Primeira.html"
+          data-passo="Tipo de processo"
+          data-escolha="Primeira Habilitação"
+        >
+          Primeira Habilitação
+        </a>
+      </div>
+
       <div class="acoes-formulario">
         <a class="btn btn-secundario" href="index.html">Voltar</a>
-        <a
-          class="btn btn-primario"
-          href="abriu.html"
-          data-passo="Renova"
-          data-escolha="Continuar"
-        >
-          Continuar
-        </a>
       </div>
     </section>
   </main>
