@@ -1,0 +1,693 @@
+/* ==========================================================================
+   VARIÁVEIS DE PERSONALIZAÇÃO
+   Altere as cores, fontes e espaçamentos aqui para deixar o site com a cara
+   da empresa.
+   ========================================================================== */
+:root {
+  --cor-primaria: #1d4ed8;
+  --cor-primaria-hover: #1e40af;
+  --cor-primaria-clara: #eff6ff;
+
+  --cor-fundo: #f4f6f9;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1f2937;
+  --cor-texto-suave: #4b5563;
+  --cor-borda: #cbd5e1;
+
+  --cor-erro-bg: #fef2f2;
+  --cor-erro-texto: #991b1b;
+  --cor-erro-borda: #fca5a5;
+
+  --cor-alerta-bg: #fffbeb;
+  --cor-alerta-texto: #92400e;
+  --cor-alerta-borda: #fcd34d;
+
+  --cor-info-bg: #eff6ff;
+  --cor-info-texto: #1e40af;
+  --cor-info-borda: #93c5fd;
+
+  --cor-sucesso-bg: #ecfdf5;
+  --cor-sucesso-texto: #065f46;
+  --cor-sucesso-borda: #6ee7b7;
+
+  --fonte-principal: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --largura-maxima: 640px;
+  --raio: 12px;
+  --sombra: 0 2px 12px rgba(15, 23, 42, 0.06);
+}
+
+/* ==========================================================================
+   BASE MOBILE-FIRST E ACESSIBILIDADE
+   Projetado primeiro para telas de celular (360px–430px) e uso com polegar.
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--fonte-principal);
+  color: var(--cor-texto);
+  background-color: var(--cor-fundo);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a,
+button,
+input,
+label {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--cor-primaria);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: max(1rem, env(safe-area-inset-left));
+  top: max(1rem, env(safe-area-inset-top));
+  border-radius: 8px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* ==========================================================================
+   CABEÇALHO E RODAPÉ
+   ========================================================================== */
+.site-header {
+  background-color: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+  padding-top: max(0.85rem, env(safe-area-inset-top));
+  padding-bottom: 0.85rem;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-texto {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+}
+
+.logo-img {
+  max-height: 44px;
+  width: auto;
+  display: block;
+}
+
+main.container {
+  flex: 1;
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.site-footer {
+  padding-top: 1.1rem;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+  border-top: 1px solid var(--cor-borda);
+  background-color: var(--cor-superficie);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ==========================================================================
+   INDICADOR DE ETAPAS (mobile: número acima e rótulo curto abaixo)
+   ========================================================================== */
+.etapas {
+  margin-bottom: 1rem;
+}
+
+.etapas ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.etapa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.3rem;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--cor-texto-suave);
+  background-color: #e5e7eb;
+}
+
+.etapa a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.etapa-num {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: var(--cor-texto);
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.etapa.atual {
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.etapa.atual .etapa-num {
+  color: var(--cor-primaria);
+}
+
+.etapa.concluida {
+  background-color: var(--cor-primaria-clara);
+  color: var(--cor-primaria);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   CARTÃO PRINCIPAL
+   ========================================================================== */
+.card {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 1.25rem;
+  box-shadow: var(--sombra);
+}
+
+.card h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.subtitulo {
+  margin: 0 0 1.25rem;
+  font-size: 0.98rem;
+  color: var(--cor-texto-suave);
+}
+
+/* ==========================================================================
+   BOTÕES (alvos de toque amplos para polegar)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 1.25rem;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primario {
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+}
+
+.btn-primario:hover:not(:disabled) {
+  background-color: var(--cor-primaria-hover);
+}
+
+.btn-secundario {
+  background-color: #ffffff;
+  color: var(--cor-texto);
+  border-color: var(--cor-borda);
+}
+
+.btn-secundario:hover:not(:disabled) {
+  background-color: #f3f4f6;
+  border-color: #94a3b8;
+}
+
+.btn-grande {
+  min-height: 56px;
+  font-size: 1.125rem;
+}
+
+.acoes-escolha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+
+/* No celular, botão principal fica acima de "Voltar" (mais perto do formulário) */
+.acoes-formulario {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+}
+
+/* ==========================================================================
+   FORMULÁRIOS (font-size 16px evita zoom automático no iOS Safari)
+   ========================================================================== */
+.campo-grupo {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  min-width: 0;
+}
+
+.campo-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--cor-texto);
+}
+
+.obrigatorio {
+  color: var(--cor-erro-texto);
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--cor-texto);
+  background-color: #ffffff;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus {
+  border-color: var(--cor-primaria);
+}
+
+.opcoes-radio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.opcao-radio {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0.7rem 0.95rem;
+  border: 2px solid var(--cor-borda);
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: #ffffff;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.opcao-radio:hover {
+  background-color: #f8fafc;
+}
+
+.opcao-radio:has(input:checked) {
+  border-color: var(--cor-primaria);
+  background-color: var(--cor-primaria-clara);
+  color: var(--cor-primaria);
+  font-weight: 600;
+}
+
+.opcao-radio input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--cor-primaria);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.nota-privacidade {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+/* ==========================================================================
+   AVISOS, RESUMO E CONFIRMAÇÃO
+   ========================================================================== */
+.aviso {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  margin-bottom: 1.15rem;
+  font-size: 0.95rem;
+}
+
+.aviso p {
+  margin: 0;
+}
+
+.aviso-erro {
+  background-color: var(--cor-erro-bg);
+  color: var(--cor-erro-texto);
+  border-color: var(--cor-erro-borda);
+}
+
+.aviso-alerta {
+  background-color: var(--cor-alerta-bg);
+  color: var(--cor-alerta-texto);
+  border-color: var(--cor-alerta-borda);
+}
+
+.aviso-info {
+  background-color: var(--cor-info-bg);
+  color: var(--cor-info-texto);
+  border-color: var(--cor-info-borda);
+}
+
+.resumo-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background-color: #f8fafc;
+  border: 1px solid var(--cor-borda);
+  margin-bottom: 1.15rem;
+}
+
+.resumo-titulo {
+  margin: 0 0 0.2rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-suave);
+  font-weight: 700;
+}
+
+.resumo-texto {
+  margin: 0;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.link-alterar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cor-primaria);
+  text-decoration: none;
+}
+
+.link-alterar:hover {
+  text-decoration: underline;
+}
+
+.selecao-atual {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.95rem;
+  border-radius: 10px;
+  background-color: var(--cor-primaria-clara);
+  border: 1px solid var(--cor-info-borda);
+  color: var(--cor-primaria);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.confirmacao-box {
+  padding: 1.15rem;
+  border-radius: 10px;
+  background-color: var(--cor-sucesso-bg);
+  border: 1px solid var(--cor-sucesso-borda);
+  color: var(--cor-sucesso-texto);
+}
+
+.confirmacao-box h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+}
+
+.confirmacao-box p {
+  margin: 0 0 1rem;
+}
+
+.confirmacao-box .resumo-box {
+  background-color: #ffffff;
+  color: var(--cor-texto);
+  border-color: var(--cor-sucesso-borda);
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+   ATALHOS RÁPIDOS DE DATA (rolável horizontalmente com o dedo)
+   ========================================================================== */
+.atalhos-datas {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.35rem;
+}
+
+.btn-data-rapida {
+  flex: 0 0 auto;
+  min-width: 78px;
+  min-height: 52px;
+  padding: 0.45rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  scroll-snap-align: start;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--cor-texto);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-data-rapida .data-semana {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.btn-data-rapida .data-dia {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.btn-data-rapida:hover {
+  border-color: var(--cor-primaria);
+  background-color: var(--cor-primaria-clara);
+}
+
+.btn-data-rapida[aria-pressed="true"] {
+  background-color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: #ffffff;
+}
+
+.btn-data-rapida[aria-pressed="true"] .data-semana {
+  color: #dbeafe;
+}
+
+/* ==========================================================================
+   GRADE DE HORÁRIOS (mobile: 3 colunas simétricas)
+   ========================================================================== */
+.status-texto {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--cor-texto-suave);
+}
+
+.grade-horarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.btn-horario {
+  min-height: 48px;
+  padding: 0.5rem 0.35rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-horario:hover {
+  border-color: var(--cor-primaria);
+  background-color: var(--cor-primaria-clara);
+}
+
+.btn-horario[aria-pressed="true"] {
+  background-color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   MELHORIAS PROGRESSIVAS PARA TABLET E DESKTOP (560px+)
+   ========================================================================== */
+@media (min-width: 560px) {
+  .site-header {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .logo-texto {
+    font-size: 1.25rem;
+  }
+
+  .logo-img {
+    max-height: 48px;
+  }
+
+  main.container {
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .etapas {
+    margin-bottom: 1.25rem;
+  }
+
+  .etapa {
+    flex-direction: row;
+    gap: 0.45rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+  }
+
+  .etapa a {
+    flex-direction: row;
+    gap: 0.45rem;
+    width: auto;
+  }
+
+  .card {
+    padding: 1.75rem;
+  }
+
+  .card h1 {
+    font-size: 1.5rem;
+  }
+
+  .btn {
+    width: auto;
+  }
+
+  .acoes-escolha {
+    flex-direction: row;
+    gap: 1rem;
+  }
+
+  .acoes-escolha .btn-grande {
+    flex: 1;
+  }
+
+  .acoes-formulario {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .resumo-box {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .grade-horarios {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+}

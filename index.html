@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Início — Site da Empresa</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- COLOQUE SUA LOGO AQUI: ex.: <img src="assets/logo.png" alt="Logo da Empresa" class="logo-img"> -->
+      <a class="logo-texto" href="index.html">Nome da Empresa</a>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="container">
+    <nav class="etapas" aria-label="Etapas do atendimento">
+      <ol>
+        <li class="etapa atual" aria-current="step">
+          <span class="etapa-num" aria-hidden="true">1</span>
+          <span>Pergunta</span>
+        </li>
+        <li class="etapa">
+          <span class="etapa-num" aria-hidden="true">2</span>
+          <span>Seus dados</span>
+        </li>
+        <li class="etapa">
+          <span class="etapa-num" aria-hidden="true">3</span>
+          <span>Agendamento</span>
+        </li>
+      </ol>
+    </nav>
+
+    <section class="card" aria-labelledby="titulo-pergunta">
+      <!-- EDITE A PERGUNTA AQUI -->
+      <h1 id="titulo-pergunta">Você deseja prosseguir para o cadastro e agendamento?</h1>
+      <p class="subtitulo">
+        Escolha uma das opções abaixo para continuar.
+      </p>
+
+      <!--
+        PARA MUDAR O DESTINO DOS BOTÕES:
+        Troque o atributo href="..." abaixo para a página desejada
+        (por exemplo: dados.html, nao.html ou agendamento.html).
+      -->
+      <div class="acoes-escolha">
+        <a
+          id="btn-sim"
+          class="btn btn-primario btn-grande"
+          href="dados.html"
+        >
+          Sim
+        </a>
+        <a
+          id="btn-nao"
+          class="btn btn-secundario btn-grande"
+          href="nao.html"
+        >
+          Não
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <!-- EDITE O RODAPÉ AQUI -->
+      <p>&copy; <span id="ano-atual">2026</span> Nome da Empresa. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const anoEl = document.getElementById('ano-atual');
+      if (anoEl) {
+        anoEl.textContent = String(new Date().getFullYear());
+      }
+
+      const btnSim = document.getElementById('btn-sim');
+      const btnNao = document.getElementById('btn-nao');
+
+      function registrarResposta(valor) {
+        try {
+          sessionStorage.setItem('direcaoCerta_respostaInicial', valor);
+        } catch (err) {
+          // Caso o navegador bloqueie sessionStorage, o link continua funcionando normalmente.
+        }
+      }
+
+      if (btnSim) {
+        btnSim.addEventListener('click', function () {
+          registrarResposta('Sim');
+        });
+      }
+
+      if (btnNao) {
+        btnNao.addEventListener('click', function () {
+          registrarResposta('Não');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
