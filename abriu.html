@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Abriu o processo? — Site da Empresa</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- COLOQUE SUA LOGO AQUI: ex.: <img src="assets/logo.png" alt="Logo da Empresa" class="logo-img"> -->
+      <a class="logo-texto" href="index.html">Nome da Empresa</a>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="container">
+    <section class="card" aria-labelledby="titulo-pagina">
+      <!-- EDITE AQUI: PÁGINA [abriu?] -->
+      <h1 id="titulo-pagina">Você já abriu o processo?</h1>
+      <p class="subtitulo">
+        Escolha uma das opções abaixo para seguir.
+      </p>
+
+      <!--
+        CONEXÕES DESTA PÁGINA:
+        - Opção 1 -> dados.html
+        - Opção 2 -> link.html
+      -->
+      <div class="acoes-escolha">
+        <a
+          class="btn btn-primario btn-grande"
+          href="dados.html"
+          data-passo="Abriu?"
+          data-escolha="Sim (ir para dados)"
+        >
+          Sim
+        </a>
+        <a
+          class="btn btn-secundario btn-grande"
+          href="link.html"
+          data-passo="Abriu?"
+          data-escolha="Não (ir para link)"
+        >
+          Não
+        </a>
+      </div>
+
+      <div class="acoes-formulario">
+        <a class="btn btn-secundario" href="renova.html">Voltar</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <!-- EDITE O RODAPÉ AQUI -->
+      <p>&copy; <span id="ano-atual">2026</span> Nome da Empresa. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="js/trilha.js"></script>
+</body>
+</html>

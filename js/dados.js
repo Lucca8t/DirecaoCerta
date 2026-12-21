@@ -79,6 +79,8 @@
 
     try {
       sessionStorage.setItem(CHAVE_DADOS, JSON.stringify(dadosCliente));
+      const origem = document.body.getAttribute('data-origem') || 'dados.html';
+      sessionStorage.setItem('direcaoCerta_origemDados', origem);
     } catch (err) {
       mostrarErro(
         'Não foi possível salvar suas informações temporariamente no navegador. Verifique se o armazenamento está habilitado e tente novamente.',

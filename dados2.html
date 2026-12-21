@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Seus dados (2) — Site da Empresa</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-origem="dados2.html">
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- COLOQUE SUA LOGO AQUI: ex.: <img src="assets/logo.png" alt="Logo da Empresa" class="logo-img"> -->
+      <a class="logo-texto" href="index.html">Nome da Empresa</a>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="container">
+    <section class="card" aria-labelledby="titulo-dados">
+      <!-- EDITE AQUI: PÁGINA [dados2] -->
+      <h1 id="titulo-dados">Conte um pouco sobre você</h1>
+      <p class="subtitulo">
+        Preencha as informações abaixo para seguirmos para a escolha do horário.
+      </p>
+
+      <div id="mensagem-erro" class="aviso aviso-erro" role="alert" aria-live="assertive" hidden></div>
+
+      <form id="form-dados" novalidate>
+        <fieldset class="campo-grupo">
+          <legend class="campo-label">É a sua primeira vez conosco? <span class="obrigatorio" aria-hidden="true">*</span></legend>
+          <div class="opcoes-radio">
+            <label class="opcao-radio" for="primeira-vez-sim">
+              <input type="radio" id="primeira-vez-sim" name="primeiraVez" value="Sim" required>
+              <span>Sim, é a primeira vez</span>
+            </label>
+            <label class="opcao-radio" for="primeira-vez-nao">
+              <input type="radio" id="primeira-vez-nao" name="primeiraVez" value="Não" required>
+              <span>Não, já fui atendido(a) antes</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="campo-grupo">
+          <label class="campo-label" for="nome">Nome completo <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="nome"
+            name="nome"
+            autocomplete="name"
+            autocapitalize="words"
+            enterkeyhint="next"
+            maxlength="120"
+            placeholder="Ex.: Maria da Silva"
+            required
+          >
+        </div>
+
+        <div class="campo-grupo">
+          <label class="campo-label" for="idade">Idade <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input
+            type="number"
+            id="idade"
+            name="idade"
+            min="1"
+            max="120"
+            step="1"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            enterkeyhint="done"
+            placeholder="Ex.: 32"
+            required
+          >
+        </div>
+
+        <p class="nota-privacidade">
+          Suas informações serão enviadas de forma privada para a empresa apenas após você confirmar o agendamento na próxima etapa.
+        </p>
+
+        <div class="acoes-formulario">
+          <a class="btn btn-secundario" href="bio.html">Voltar</a>
+          <button type="submit" class="btn btn-primario">Continuar para o agendamento</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <!-- EDITE O RODAPÉ AQUI -->
+      <p>&copy; <span id="ano-atual">2026</span> Nome da Empresa. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="js/dados.js"></script>
+</body>
+</html>

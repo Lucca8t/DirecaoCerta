@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Biometria — Site da Empresa</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- COLOQUE SUA LOGO AQUI: ex.: <img src="assets/logo.png" alt="Logo da Empresa" class="logo-img"> -->
+      <a class="logo-texto" href="index.html">Nome da Empresa</a>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="container">
+    <section class="card" aria-labelledby="titulo-pagina">
+      <!-- EDITE AQUI: PÁGINA [bio] -->
+      <h1 id="titulo-pagina">Pergunta sobre biometria / etapa bio</h1>
+      <p class="subtitulo">
+        Escolha uma das opções abaixo para seguir.
+      </p>
+
+      <!--
+        CONEXÕES DESTA PÁGINA:
+        - Opção 1 -> dados2.html
+        - Opção 2 -> link2.html
+      -->
+      <div class="acoes-escolha">
+        <a
+          class="btn btn-primario btn-grande"
+          href="dados2.html"
+          data-passo="Bio"
+          data-escolha="Opção 1 (ir para dados2)"
+        >
+          Sim
+        </a>
+        <a
+          class="btn btn-secundario btn-grande"
+          href="link2.html"
+          data-passo="Bio"
+          data-escolha="Opção 2 (ir para link2)"
+        >
+          Não
+        </a>
+      </div>
+
+      <div class="acoes-formulario">
+        <a class="btn btn-secundario" href="primeiro.html">Voltar</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <!-- EDITE O RODAPÉ AQUI -->
+      <p>&copy; <span id="ano-atual">2026</span> Nome da Empresa. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="js/trilha.js"></script>
+</body>
+</html>

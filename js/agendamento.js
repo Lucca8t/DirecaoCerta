@@ -1,6 +1,8 @@
 (function () {
   const CHAVE_DADOS = 'direcaoCerta_dadosCliente';
   const CHAVE_RESPOSTA_INICIAL = 'direcaoCerta_respostaInicial';
+  const CHAVE_TRILHA = 'direcaoCerta_trilha';
+  const CHAVE_ORIGEM_DADOS = 'direcaoCerta_origemDados';
 
   const config = window.SITE_CONFIG || {
     APPS_SCRIPT_URL: '',
@@ -93,6 +95,8 @@
     try {
       sessionStorage.removeItem(CHAVE_DADOS);
       sessionStorage.removeItem(CHAVE_RESPOSTA_INICIAL);
+      sessionStorage.removeItem(CHAVE_TRILHA);
+      sessionStorage.removeItem(CHAVE_ORIGEM_DADOS);
     } catch (err) {
       // Ignora erro caso storage esteja bloqueado
     }
@@ -372,6 +376,18 @@
 
   if (modoDemo) {
     avisoDemo.hidden = false;
+  }
+
+  try {
+    const origem = sessionStorage.getItem(CHAVE_ORIGEM_DADOS);
+    if (origem === 'dados.html' || origem === 'dados2.html') {
+      const linkAlterar = document.getElementById('link-alterar-dados');
+      const linkVoltar = document.getElementById('link-voltar-dados');
+      if (linkAlterar) linkAlterar.setAttribute('href', origem);
+      if (linkVoltar) linkVoltar.setAttribute('href', origem);
+    }
+  } catch (err) {
+    // Ignora erro caso storage esteja bloqueado
   }
 
   resumoTexto.textContent =

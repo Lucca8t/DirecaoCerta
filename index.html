@@ -18,49 +18,37 @@
   </header>
 
   <main id="conteudo-principal" class="container">
-    <nav class="etapas" aria-label="Etapas do atendimento">
-      <ol>
-        <li class="etapa atual" aria-current="step">
-          <span class="etapa-num" aria-hidden="true">1</span>
-          <span>Pergunta</span>
-        </li>
-        <li class="etapa">
-          <span class="etapa-num" aria-hidden="true">2</span>
-          <span>Seus dados</span>
-        </li>
-        <li class="etapa">
-          <span class="etapa-num" aria-hidden="true">3</span>
-          <span>Agendamento</span>
-        </li>
-      </ol>
-    </nav>
-
-    <section class="card" aria-labelledby="titulo-pergunta">
-      <!-- EDITE A PERGUNTA AQUI -->
-      <h1 id="titulo-pergunta">Você deseja prosseguir para o cadastro e agendamento?</h1>
+    <section class="card" aria-labelledby="titulo-pagina">
+      <!-- EDITE AQUI: PÁGINA [abriu o processo] -->
+      <h1 id="titulo-pagina">Você já abriu o processo?</h1>
       <p class="subtitulo">
         Escolha uma das opções abaixo para continuar.
       </p>
 
       <!--
-        PARA MUDAR O DESTINO DOS BOTÕES:
-        Troque o atributo href="..." abaixo para a página desejada
-        (por exemplo: dados.html, nao.html ou agendamento.html).
+        CONEXÕES DESTA PÁGINA:
+        - Botão 1 -> renova.html
+        - Botão 2 -> primeiro.html
+        Edite o texto dos botões e o atributo data-escolha conforme o que quiser registrar na planilha.
       -->
       <div class="acoes-escolha">
         <a
-          id="btn-sim"
           class="btn btn-primario btn-grande"
-          href="dados.html"
+          href="renova.html"
+          data-passo="Abriu o processo"
+          data-escolha="Renova"
+          data-reiniciar="true"
         >
-          Sim
+          Renovação
         </a>
         <a
-          id="btn-nao"
           class="btn btn-secundario btn-grande"
-          href="nao.html"
+          href="primeiro.html"
+          data-passo="Abriu o processo"
+          data-escolha="Primeiro"
+          data-reiniciar="true"
         >
-          Não
+          Primeiro processo
         </a>
       </div>
     </section>
@@ -73,36 +61,6 @@
     </div>
   </footer>
 
-  <script>
-    (function () {
-      const anoEl = document.getElementById('ano-atual');
-      if (anoEl) {
-        anoEl.textContent = String(new Date().getFullYear());
-      }
-
-      const btnSim = document.getElementById('btn-sim');
-      const btnNao = document.getElementById('btn-nao');
-
-      function registrarResposta(valor) {
-        try {
-          sessionStorage.setItem('direcaoCerta_respostaInicial', valor);
-        } catch (err) {
-          // Caso o navegador bloqueie sessionStorage, o link continua funcionando normalmente.
-        }
-      }
-
-      if (btnSim) {
-        btnSim.addEventListener('click', function () {
-          registrarResposta('Sim');
-        });
-      }
-
-      if (btnNao) {
-        btnNao.addEventListener('click', function () {
-          registrarResposta('Não');
-        });
-      }
-    })();
-  </script>
+  <script src="js/trilha.js"></script>
 </body>
 </html>
