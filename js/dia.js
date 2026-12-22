@@ -2,6 +2,7 @@
   const CHAVE_TRILHA = 'direcaoCerta_trilha';
   const CHAVE_RESPOSTA_INICIAL = 'direcaoCerta_respostaInicial';
   const CHAVE_DIA_ESCOLHIDO = 'direcaoCerta_diaEscolhido';
+  const CHAVE_CATEGORIA = 'direcaoCerta_categoria';
 
   const DIAS_SEMANA = [
     'Domingo',
@@ -25,6 +26,7 @@
   const avisoDemo = document.getElementById('aviso-demo');
   const avisoErro = document.getElementById('aviso-erro-dia');
   const avisoIndisponivel = document.getElementById('aviso-indisponivel');
+  const textoIndisponivel = document.getElementById('texto-indisponivel');
   const btnConfirmarDia = document.getElementById('btn-confirmar-dia');
   const tituloDia = document.getElementById('titulo-dia');
   const subtituloDia = document.getElementById('subtitulo-dia');
@@ -32,6 +34,14 @@
   const subtituloNaoPosso = document.getElementById('subtitulo-nao-posso');
 
   let diaAtual = null;
+
+  function lerCategoriaSessao() {
+    try {
+      return (sessionStorage.getItem(CHAVE_CATEGORIA) || '').trim();
+    } catch (err) {
+      return '';
+    }
+  }
 
   function pad2(n) {
     return String(n).padStart(2, '0');
@@ -52,7 +62,6 @@
 
     const d = new Date();
     d.setHours(0, 0, 0, 0);
-    // Avança pelo menos 1 dia para a demonstração
     d.setDate(d.getDate() + 1);
 
     for (let i = 0; i < 14; i++) {
@@ -65,6 +74,7 @@
     return {
       ok: true,
       ativo: true,
+      podeAgendar: true,
       dataISO: formatarDataISO(d),
       dataFormatada: formatarDataBR(d),
       diaSemana: DIAS_SEMANA[d.getDay()],
@@ -83,21 +93,33 @@
     return 'https://wa.me/' + somenteDigitos + '?text=' + msgCodificada;
   }
 
-  function atualizarBotaoWhatsApp(labelDia, numeroPlanilha) {
+  function atualizarBotaoWhatsApp(labelDia, numeroPlanilha, semVagas) {
     const numero = numeroPlanilha || config.WHATSAPP_NUMERO || '';
     const modelo =
       config.MENSAGEM_WHATSAPP_OUTRO_DIA ||
       'Olá! Não consigo comparecer no dia {DIA}. Podemos combinar outra data?';
 
-    const textoMsg = labelDia
-      ? modelo.replace('{DIA}', labelDia)
-      : 'Olá! Gostaria de verificar a próxima data disponível para atendimento.';
+    let textoMsg;
+    if (semVagas && labelDia) {
+      textoMsg =
+        'Olá! Vi que as vagas para minha modalidade esgotaram para o dia ' +
+        labelDia +
+        '. Quando abrirá a próxima data?';
+    } else if (labelDia) {
+      textoMsg = modelo.replace('{DIA}', labelDia);
+    } else {
+      textoMsg = 'Olá! Gostaria de verificar a próxima data disponível para atendimento.';
+    }
 
     btnNaoPosso.setAttribute('href', montarLinkWhatsApp(numero, textoMsg));
     if (subtituloNaoPosso) {
-      subtituloNaoPosso.textContent = labelDia
-        ? 'Avisar no WhatsApp e combinar outra data'
-        : 'Falar no WhatsApp para ver a próxima data';
+      if (semVagas) {
+        subtituloNaoPosso.textContent = 'Falar no WhatsApp para saber a próxima data';
+      } else if (labelDia) {
+        subtituloNaoPosso.textContent = 'Avisar no WhatsApp e combinar outra data';
+      } else {
+        subtituloNaoPosso.textContent = 'Falar no WhatsApp para ver a próxima data';
+      }
     }
   }
 
@@ -111,11 +133,28 @@
       let trilha = bruto ? JSON.parse(bruto) : [];
       if (!Array.isArray(trilha)) trilha = [];
 
-      trilha.push('Dia: ' + textoEscolha);
+      const prefixo = 'Dia: ';
+      const idxExistente = trilha.findIndex(function (item) {
+        return typeof item === 'string' && item.indexOf(prefixo) === 0;
+      });
+      if (idxExistente !== -1) {
+        trilha = trilha.slice(0, idxExistente);
+      }
+
+      trilha.push(prefixo + textoEscolha);
       sessionStorage.setItem(CHAVE_TRILHA, JSON.stringify(trilha));
       sessionStorage.setItem(CHAVE_RESPOSTA_INICIAL, trilha.join(' > '));
     } catch (err) {
       // Caso o navegador bloqueie sessionStorage, o link continua funcionando.
+    }
+  }
+
+  function mostrarAvisoIndisponivel(mensagem) {
+    if (textoIndisponivel) {
+      textoIndisponivel.textContent = mensagem;
+    }
+    if (avisoIndisponivel) {
+      avisoIndisponivel.hidden = false;
     }
   }
 
@@ -124,16 +163,32 @@
 
     if (!dados || !dados.ativo || !dados.dataFormatada) {
       btnConfirmarDia.hidden = true;
-      if (avisoIndisponivel) {
-        avisoIndisponivel.hidden = false;
-      }
-      atualizarBotaoWhatsApp('', dados && dados.whatsappNumero);
+      mostrarAvisoIndisponivel(
+        'Sem data aberta no momento. Toque no botão abaixo para chamar no WhatsApp e saber quando abrirá o próximo dia.'
+      );
+      atualizarBotaoWhatsApp('', dados && dados.whatsappNumero, false);
       return;
     }
 
     const labelDia = dados.diaSemana
       ? dados.dataFormatada + ' (' + dados.diaSemana + ')'
       : dados.dataFormatada;
+
+    if (dados.podeAgendar === false) {
+      btnConfirmarDia.hidden = true;
+      mostrarAvisoIndisponivel(
+        dados.motivoIndisponivel ||
+          'As vagas para esta modalidade já esgotaram para o dia ' +
+            labelDia +
+            '. Chame no WhatsApp abaixo para saber a próxima data.'
+      );
+      atualizarBotaoWhatsApp(labelDia, dados.whatsappNumero, true);
+      return;
+    }
+
+    if (avisoIndisponivel) {
+      avisoIndisponivel.hidden = true;
+    }
 
     tituloDia.textContent = 'Confirmar ' + labelDia;
 
@@ -146,7 +201,7 @@
         : 'Toque para confirmar e preencher seus dados';
 
     btnConfirmarDia.hidden = false;
-    atualizarBotaoWhatsApp(labelDia, dados.whatsappNumero);
+    atualizarBotaoWhatsApp(labelDia, dados.whatsappNumero, false);
   }
 
   btnConfirmarDia.addEventListener('click', function () {
@@ -166,11 +221,16 @@
 
     tituloDia.textContent = 'Carregando data disponível...';
     subtituloDia.textContent = 'Aguarde um instante';
-    atualizarBotaoWhatsApp('', config.WHATSAPP_NUMERO);
+    atualizarBotaoWhatsApp('', config.WHATSAPP_NUMERO, false);
 
     try {
       const separador = scriptUrl.includes('?') ? '&' : '?';
-      const url = scriptUrl + separador + 'action=dia';
+      const categoria = lerCategoriaSessao();
+      let url = scriptUrl + separador + 'action=dia';
+      if (categoria) {
+        url += '&categoria=' + encodeURIComponent(categoria);
+      }
+
       const resposta = await fetch(url, { method: 'GET' });
       if (!resposta.ok) {
         throw new Error('Erro HTTP ' + resposta.status);
@@ -187,7 +247,7 @@
           'Não foi possível consultar a data disponível agora. Tente novamente ou chame no WhatsApp abaixo.';
         avisoErro.hidden = false;
       }
-      atualizarBotaoWhatsApp('', config.WHATSAPP_NUMERO);
+      atualizarBotaoWhatsApp('', config.WHATSAPP_NUMERO, false);
     }
   }
 

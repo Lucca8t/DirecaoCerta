@@ -5,6 +5,7 @@
   const CHAVE_ORIGEM_DADOS = 'direcaoCerta_origemDados';
   const CHAVE_DIA_ESCOLHIDO = 'direcaoCerta_diaEscolhido';
   const CHAVE_CONFIRMACAO = 'direcaoCerta_confirmacao';
+  const CHAVE_CATEGORIA = 'direcaoCerta_categoria';
 
   const config = window.SITE_CONFIG || {};
   const scriptUrl = (config.APPS_SCRIPT_URL || '').trim();
@@ -187,6 +188,7 @@
       sessionStorage.removeItem(CHAVE_TRILHA);
       sessionStorage.removeItem(CHAVE_ORIGEM_DADOS);
       sessionStorage.removeItem(CHAVE_DIA_ESCOLHIDO);
+      sessionStorage.removeItem(CHAVE_CATEGORIA);
     } catch (err) {
       // Ignora erro caso storage esteja bloqueado
     }
@@ -254,10 +256,13 @@
     }
 
     let respostaInicial = '';
+    let categoria = '';
     try {
       respostaInicial = sessionStorage.getItem(CHAVE_RESPOSTA_INICIAL) || '';
+      categoria = (sessionStorage.getItem(CHAVE_CATEGORIA) || '').trim();
     } catch (err) {
       respostaInicial = '';
+      categoria = '';
     }
 
     const diaLabel =
@@ -274,6 +279,7 @@
       whatsapp: whatsappFormatado,
       municipioNascimento: municipioNascimento,
       enderecoCnh: enderecoCnh,
+      categoria: categoria,
       diaLabel: diaLabel,
       whatsappNumero: (diaEscolhido && diaEscolhido.whatsappNumero) || config.WHATSAPP_NUMERO || '',
       simulado: modoDemo
@@ -298,6 +304,7 @@
 
     const payload = {
       modoDiaUnico: true,
+      categoria: categoria,
       respostaInicial: respostaInicial,
       primeiraVez: primeiraVez,
       nome: nome,

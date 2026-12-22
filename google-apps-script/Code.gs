@@ -47,12 +47,22 @@ const CONFIG = {
   NOME_EMPRESA: 'Clinica Direção Certa',
 
   // Se true, envia automaticamente um e-mail de confirmação para o cliente (grátis pelo Gmail)
-  ENVIAR_EMAIL_CONFIRMACAO: true
+  ENVIAR_EMAIL_CONFIRMACAO: true,
+
+  // Limites diários padrão (usados se as colunas F e G da aba ConfigDia estiverem vazias)
+  LIMITES_PADRAO: {
+    // Regra inicial:
+    //   primeira + profissional < limitePrimeiraEProfissional
+    //   primeira + profissional + pessoal < limiteTotal
+    limitePrimeiraEProfissional: 10,
+    limiteTotal: 20
+  }
 };
 
 const CABECALHO_PLANILHA = [
   'Data/Hora do Registro',
   'Resposta Inicial',
+  'Categoria',
   'Primeira Vez',
   'Nome',
   'Idade',
@@ -72,7 +82,9 @@ const CABECALHO_CONFIG_DIA = [
   'Mensagem principal',
   'Mensagem extra',
   'WhatsApp da empresa (55DDDNUMERO)',
-  'Ativo (Sim ou Não)'
+  'Ativo (Sim ou Não)',
+  'Limite Primeira + Profissional',
+  'Limite Total (Todas)'
 ];
 
 const NOMES_DIAS_SEMANA = [
@@ -97,7 +109,20 @@ function doGet(e) {
     const action = params.action || '';
 
     if (action === 'dia') {
-      return responderJSON(lerConfigDia());
+      const configDia = lerConfigDia();
+      if (!configDia.ativo || !configDia.dataFormatada) {
+        return responderJSON(configDia);
+      }
+
+      const categoriaParam = normalizarCategoria(params.categoria || '', '');
+      const contagem = contarAgendamentosDoDia(configDia.dataFormatada);
+      const avaliacao = avaliarRegrasDeVagas(contagem, configDia.limites, categoriaParam);
+
+      configDia.podeAgendar = avaliacao.podeAgendar;
+      configDia.classesPermitidas = avaliacao.classesPermitidas;
+      configDia.vagasRestantes = avaliacao.vagasRestantes;
+      configDia.motivoIndisponivel = avaliacao.motivoIndisponivel;
+      return responderJSON(configDia);
     }
 
     if (action !== 'horarios') {
@@ -151,6 +176,8 @@ function doPost(e) {
     }
 
     const respostaInicial = limparTexto(payload.respostaInicial || '', 300);
+    const categoria = normalizarCategoria(payload.categoria || '', respostaInicial);
+    const categoriaRotulo = obterRotuloCategoria(categoria);
     const primeiraVez = limparTexto(payload.primeiraVez || '', 10);
     const nome = limparTexto(payload.nome || '', 120);
     const temIdade = payload.idade !== '' && payload.idade !== null && payload.idade !== undefined;
@@ -197,10 +224,13 @@ function doPost(e) {
         return responderJSON({ ok: false, mensagem: 'Não há data disponível configurada no momento.' });
       }
 
+      const dataBR = formatarDataBR(dataFinalISO);
       const dataDiaObj = criarDataHoraNoFuso(dataFinalISO, '12:00');
-      const tituloDiaUnico = CONFIG.TITULO_EVENTO_PREFIXO + nome;
+      const tituloDiaUnico =
+        'Agendamento' + (categoriaRotulo ? ' [' + categoriaRotulo + ']' : '') + ' - ' + nome;
       const descricaoDiaUnico = [
         'Agendamento feito pelo site (Dia único).',
+        categoriaRotulo ? 'Categoria: ' + categoriaRotulo : '',
         'Nome: ' + nome,
         'CPF: ' + (cpf || '-'),
         'E-mail: ' + (email || '-'),
@@ -208,10 +238,25 @@ function doPost(e) {
         'Município de nascimento: ' + (municipioNascimento || '-'),
         'Endereço para entrega da CNH: ' + (enderecoCnh || '-'),
         'Trilha / Respostas: ' + (respostaInicial || '-')
-      ].join('\n');
+      ]
+        .filter(function (linha) {
+          return linha !== '';
+        })
+        .join('\n');
 
       lock.waitLock(10000);
       lockAdquirido = true;
+
+      // Recheca as regras de vagas DENTRO do lock para evitar ultrapassar o limite
+      const contagemAtual = contarAgendamentosDoDia(dataBR);
+      const avaliacaoVagas = avaliarRegrasDeVagas(contagemAtual, configDia.limites, categoria);
+      if (!avaliacaoVagas.podeAgendar) {
+        return responderJSON({
+          ok: false,
+          codigo: 'SEM_VAGAS',
+          mensagem: avaliacaoVagas.motivoIndisponivel || 'Não há mais vagas disponíveis para esta data.'
+        });
+      }
 
       const calendarioDia = obterCalendario();
       const eventoDia = calendarioDia.createAllDayEvent(tituloDiaUnico, dataDiaObj, {
@@ -224,13 +269,14 @@ function doPost(e) {
       const linkConfirmacaoWA = gerarLinkWhatsAppCliente(
         whatsappDigitos,
         nome,
-        formatarDataBR(dataFinalISO),
+        dataBR,
         infoHorario
       );
 
       abaDia.appendRow([
         agoraFmt,
         sanitizarCelula(respostaInicial),
+        sanitizarCelula(categoriaRotulo || categoria),
         sanitizarCelula(primeiraVez),
         sanitizarCelula(nome),
         idade,
@@ -239,19 +285,19 @@ function doPost(e) {
         sanitizarCelula(whatsapp),
         sanitizarCelula(municipioNascimento),
         sanitizarCelula(enderecoCnh),
-        formatarDataBR(dataFinalISO),
+        dataBR,
         sanitizarCelula(infoHorario),
         linkConfirmacaoWA,
         eventoDia.getId()
       ]);
 
-      enviarEmailConfirmacaoSeAtivo(email, nome, formatarDataBR(dataFinalISO), infoHorario);
+      enviarEmailConfirmacaoSeAtivo(email, nome, dataBR, infoHorario);
 
       return responderJSON({
         ok: true,
         mensagem: 'Agendamento confirmado com sucesso!',
         data: dataFinalISO,
-        dataFormatada: formatarDataBR(dataFinalISO)
+        dataFormatada: dataBR
       });
     }
 
@@ -319,6 +365,7 @@ function doPost(e) {
     aba.appendRow([
       agoraFormatado,
       sanitizarCelula(respostaInicial),
+      sanitizarCelula(categoriaRotulo || categoria),
       sanitizarCelula(primeiraVez),
       sanitizarCelula(nome),
       idade,
@@ -426,10 +473,19 @@ function obterOuCriarAbaConfigDia() {
       'Atendimento das 09h às 12h',
       'Vagas limitadas — chegue 10 min antes',
       '',
-      'Sim'
+      'Sim',
+      CONFIG.LIMITES_PADRAO.limitePrimeiraEProfissional,
+      CONFIG.LIMITES_PADRAO.limiteTotal
     ]);
   }
   return aba;
+}
+
+function lerNumeroPositivoOuPadrao(valor, padrao) {
+  if (valor === '' || valor === null || valor === undefined) return padrao;
+  const num = Number(valor);
+  if (!isFinite(num) || num < 0) return padrao;
+  return Math.floor(num);
 }
 
 function lerConfigDia() {
@@ -438,13 +494,21 @@ function lerConfigDia() {
     return { ok: true, ativo: false };
   }
 
-  const linha = aba.getRange(2, 1, 1, 5).getValues()[0];
+  const linha = aba.getRange(2, 1, 1, 7).getValues()[0];
   const rawData = linha[0];
   const mensagemPrincipal = limparTexto(linha[1], 160);
   const mensagemExtra = limparTexto(linha[2], 160);
   const whatsappNumero = String(linha[3] || '').replace(/\D/g, '');
   const ativoTexto = String(linha[4] || '').trim().toLowerCase();
   const ativo = ativoTexto === 'sim' || ativoTexto === 's' || ativoTexto === 'true' || ativoTexto === '1';
+
+  const limites = {
+    limitePrimeiraEProfissional: lerNumeroPositivoOuPadrao(
+      linha[5],
+      CONFIG.LIMITES_PADRAO.limitePrimeiraEProfissional
+    ),
+    limiteTotal: lerNumeroPositivoOuPadrao(linha[6], CONFIG.LIMITES_PADRAO.limiteTotal)
+  };
 
   let dataISO = '';
   let dataFormatada = '';
@@ -468,7 +532,8 @@ function lerConfigDia() {
     return {
       ok: true,
       ativo: false,
-      whatsappNumero: whatsappNumero
+      whatsappNumero: whatsappNumero,
+      limites: limites
     };
   }
 
@@ -481,7 +546,175 @@ function lerConfigDia() {
     diaSemana: NOMES_DIAS_SEMANA[idxSemana] || '',
     mensagemPrincipal: mensagemPrincipal,
     mensagemExtra: mensagemExtra,
-    whatsappNumero: whatsappNumero
+    whatsappNumero: whatsappNumero,
+    limites: limites
+  };
+}
+
+function normalizarCategoria(categoria, respostaInicial) {
+  const cat = String(categoria || '').trim().toLowerCase();
+  if (cat === 'primeira' || cat === 'primeira habilitação' || cat === 'primeira habilitacao') {
+    return 'primeira';
+  }
+  if (cat === 'profissional' || cat === 'renovação - profissional' || cat === 'renovacao - profissional') {
+    return 'profissional';
+  }
+  if (cat === 'pessoal' || cat === 'renovação - pessoal' || cat === 'renovacao - pessoal') {
+    return 'pessoal';
+  }
+
+  const trilha = String(respostaInicial || '').toLowerCase();
+  if (trilha.indexOf('primeira habilitação') !== -1 || trilha.indexOf('primeira habilitacao') !== -1) {
+    return 'primeira';
+  }
+  if (trilha.indexOf('profissional') !== -1 || trilha.indexOf('atividade remunerada') !== -1) {
+    return 'profissional';
+  }
+  if (trilha.indexOf('pessoal') !== -1) {
+    return 'pessoal';
+  }
+  return '';
+}
+
+function obterRotuloCategoria(categoria) {
+  if (categoria === 'primeira') return 'Primeira Habilitação';
+  if (categoria === 'profissional') return 'Renovação - Profissional';
+  if (categoria === 'pessoal') return 'Renovação - Pessoal';
+  return '';
+}
+
+function contarAgendamentosDoDia(dataBR) {
+  const contagem = {
+    primeira: 0,
+    profissional: 0,
+    pessoal: 0,
+    outros: 0,
+    total: 0
+  };
+
+  const aba = obterOuCriarAba();
+  const ultimaLinha = aba.getLastRow();
+  if (ultimaLinha < 2) {
+    return contagem;
+  }
+
+  const ultimaColuna = aba.getLastColumn();
+  const dados = aba.getRange(1, 1, ultimaLinha, ultimaColuna).getValues();
+  const cabecalho = dados[0].map(function (h) {
+    return String(h || '').trim().toLowerCase();
+  });
+
+  const idxData = cabecalho.indexOf('data agendada');
+  const idxCategoria = cabecalho.indexOf('categoria');
+  const idxResposta = cabecalho.indexOf('resposta inicial');
+
+  if (idxData === -1) {
+    return contagem;
+  }
+
+  for (let i = 1; i < dados.length; i++) {
+    const linha = dados[i];
+    const valorData = linha[idxData];
+    let linhaDataBR = '';
+
+    if (valorData instanceof Date && !isNaN(valorData.getTime())) {
+      linhaDataBR = Utilities.formatDate(valorData, CONFIG.TIMEZONE, 'dd/MM/yyyy');
+    } else {
+      linhaDataBR = String(valorData || '').trim();
+    }
+
+    if (linhaDataBR !== dataBR) {
+      continue;
+    }
+
+    const rawCat = idxCategoria !== -1 ? linha[idxCategoria] : '';
+    const rawResp = idxResposta !== -1 ? linha[idxResposta] : '';
+    const cat = normalizarCategoria(rawCat, rawResp);
+
+    if (cat === 'primeira') contagem.primeira++;
+    else if (cat === 'profissional') contagem.profissional++;
+    else if (cat === 'pessoal') contagem.pessoal++;
+    else contagem.outros++;
+
+    contagem.total++;
+  }
+
+  return contagem;
+}
+
+/**
+ * =========================================================================
+ * MOTOR DE REGRAS DE VAGAS — EDITE AQUI PARA NOVOS ALGORITMOS
+ * =========================================================================
+ * Esta função é o ÚNICO lugar onde ficam as regras que decidem quais
+ * classes (primeira, profissional, pessoal) podem se inscrever no dia.
+ *
+ * Parâmetros:
+ *   - contagem: { primeira, profissional, pessoal, outros, total }
+ *   - limites:  { limitePrimeiraEProfissional, limiteTotal }
+ *   - categoriaSolicitada: 'primeira' | 'profissional' | 'pessoal' | ''
+ *
+ * Regra padrão atual:
+ *   - primeira + profissional < limitePrimeiraEProfissional (padrão: 10)
+ *   - primeira + profissional + pessoal (+ outros) < limiteTotal (padrão: 20)
+ */
+function avaliarRegrasDeVagas(contagem, limites, categoriaSolicitada) {
+  const lim = limites || CONFIG.LIMITES_PADRAO;
+  const limGrupoEspecial = lerNumeroPositivoOuPadrao(
+    lim.limitePrimeiraEProfissional,
+    CONFIG.LIMITES_PADRAO.limitePrimeiraEProfissional
+  );
+  const limTotal = lerNumeroPositivoOuPadrao(lim.limiteTotal, CONFIG.LIMITES_PADRAO.limiteTotal);
+
+  const grupoEspecial = (contagem.primeira || 0) + (contagem.profissional || 0);
+  const total = contagem.total || 0;
+
+  const temVagaTotal = total < limTotal;
+  const temVagaGrupoEspecial = grupoEspecial < limGrupoEspecial;
+
+  const classesPermitidas = {
+    primeira: temVagaTotal && temVagaGrupoEspecial,
+    profissional: temVagaTotal && temVagaGrupoEspecial,
+    pessoal: temVagaTotal
+  };
+
+  const restantesTotal = Math.max(0, limTotal - total);
+  const restantesGrupoEspecial = Math.max(0, limGrupoEspecial - grupoEspecial);
+  const restantesEspecialLimitado = Math.min(restantesTotal, restantesGrupoEspecial);
+
+  const vagasRestantes = {
+    primeira: restantesEspecialLimitado,
+    profissional: restantesEspecialLimitado,
+    pessoal: restantesTotal,
+    grupoEspecial: restantesEspecialLimitado,
+    total: restantesTotal
+  };
+
+  const cat = String(categoriaSolicitada || '').trim().toLowerCase();
+  let podeAgendar = temVagaTotal;
+  if (cat === 'primeira' || cat === 'profissional' || cat === 'pessoal') {
+    podeAgendar = classesPermitidas[cat];
+  }
+
+  let motivoIndisponivel = '';
+  if (!podeAgendar) {
+    if (!temVagaTotal) {
+      motivoIndisponivel =
+        'Todas as vagas deste dia já foram preenchidas. Chame no WhatsApp abaixo para saber a próxima data.';
+    } else if (cat === 'primeira' || cat === 'profissional') {
+      motivoIndisponivel =
+        'As vagas para Primeira Habilitação e Profissional já esgotaram neste dia. Chame no WhatsApp abaixo para saber a próxima data.';
+    } else {
+      motivoIndisponivel =
+        'Não há mais vagas disponíveis para esta modalidade neste dia. Chame no WhatsApp abaixo para saber a próxima data.';
+    }
+  }
+
+  return {
+    podeAgendar: podeAgendar,
+    classesPermitidas: classesPermitidas,
+    vagasRestantes: vagasRestantes,
+    motivoIndisponivel: motivoIndisponivel
   };
 }
 

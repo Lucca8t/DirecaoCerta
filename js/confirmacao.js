@@ -46,8 +46,17 @@
       }
     }
 
+    const rotulosCategoria = {
+      primeira: 'Primeira Habilitação',
+      profissional: 'Renovação — Profissional',
+      pessoal: 'Renovação — Pessoal'
+    };
+
     const linhas = [];
     if (dados.nome) linhas.push(['Nome', dados.nome]);
+    if (dados.categoria && rotulosCategoria[dados.categoria]) {
+      linhas.push(['Tipo', rotulosCategoria[dados.categoria]]);
+    }
     if (dados.cpf) linhas.push(['CPF', dados.cpf]);
     if (dados.email) linhas.push(['E-mail', dados.email]);
     if (dados.whatsapp) linhas.push(['WhatsApp', dados.whatsapp]);

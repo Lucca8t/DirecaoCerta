@@ -1,14 +1,23 @@
 (function () {
   const CHAVE_TRILHA = 'direcaoCerta_trilha';
   const CHAVE_RESPOSTA_INICIAL = 'direcaoCerta_respostaInicial';
+  const CHAVE_CATEGORIA = 'direcaoCerta_categoria';
 
   const anoEl = document.getElementById('ano-atual');
   if (anoEl) {
     anoEl.textContent = String(new Date().getFullYear());
   }
 
-  function salvarPasso(pagina, escolha, reiniciar) {
+  function salvarPasso(pagina, escolha, reiniciar, categoria, limparCategoria) {
     try {
+      if (reiniciar || limparCategoria) {
+        sessionStorage.removeItem(CHAVE_CATEGORIA);
+      }
+
+      if (categoria) {
+        sessionStorage.setItem(CHAVE_CATEGORIA, categoria);
+      }
+
       let trilha = [];
       if (!reiniciar) {
         const bruto = sessionStorage.getItem(CHAVE_TRILHA);
@@ -41,7 +50,9 @@
       const pagina = el.getAttribute('data-passo') || '';
       const escolha = el.getAttribute('data-escolha') || '';
       const reiniciar = el.getAttribute('data-reiniciar') === 'true';
-      salvarPasso(pagina, escolha, reiniciar);
+      const categoria = (el.getAttribute('data-categoria') || '').trim();
+      const limparCategoria = el.getAttribute('data-limpar-categoria') === 'true';
+      salvarPasso(pagina, escolha, reiniciar, categoria, limparCategoria);
     });
   });
 })();
