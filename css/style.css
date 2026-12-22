@@ -514,10 +514,23 @@ input[type="date"]:focus {
 }
 
 .confirmacao-box .resumo-box {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.45rem;
   background-color: #ffffff;
   color: var(--cor-texto);
   border-color: var(--cor-sucesso-borda);
   margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.confirmacao-box .resumo-box p {
+  margin: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* ==========================================================================
@@ -688,6 +701,12 @@ input[type="date"]:focus {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .confirmacao-box .resumo-box {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
   }
 
   .grade-horarios {
