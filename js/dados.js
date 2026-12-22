@@ -24,6 +24,8 @@
   const inputCpf = document.getElementById('cpf');
   const inputEmail = document.getElementById('email');
   const inputWhatsapp = document.getElementById('whatsapp');
+  const inputMunicipio = document.getElementById('municipioNascimento');
+  const inputEndereco = document.getElementById('enderecoCnh');
   const radioSim = document.getElementById('primeira-vez-sim');
   const radioNao = document.getElementById('primeira-vez-nao');
   const btnEnviar = document.getElementById('btn-enviar-dados') || form.querySelector('button[type="submit"]');
@@ -167,6 +169,12 @@
       if (inputWhatsapp && typeof dados.whatsapp === 'string') {
         inputWhatsapp.value = formatarWhatsApp(dados.whatsapp);
       }
+      if (inputMunicipio && typeof dados.municipioNascimento === 'string') {
+        inputMunicipio.value = dados.municipioNascimento;
+      }
+      if (inputEndereco && typeof dados.enderecoCnh === 'string') {
+        inputEndereco.value = dados.enderecoCnh;
+      }
     } catch (err) {
       // Ignora erro de leitura
     }
@@ -199,6 +207,8 @@
     const cpfFormatado = inputCpf ? formatarCPF(inputCpf.value) : '';
     const email = inputEmail ? inputEmail.value.trim().toLowerCase() : '';
     const whatsappFormatado = inputWhatsapp ? formatarWhatsApp(inputWhatsapp.value) : '';
+    const municipioNascimento = inputMunicipio ? inputMunicipio.value.trim() : '';
+    const enderecoCnh = inputEndereco ? inputEndereco.value.trim() : '';
 
     if (temPrimeiraVez && primeiraVez !== 'Sim' && primeiraVez !== 'Não') {
       mostrarErro('Informe se é a sua primeira vez conosco.', radioSim);
@@ -233,6 +243,16 @@
       return;
     }
 
+    if (inputMunicipio && municipioNascimento.length < 2) {
+      mostrarErro('Informe o município de nascimento.', inputMunicipio);
+      return;
+    }
+
+    if (inputEndereco && enderecoCnh.length < 5) {
+      mostrarErro('Informe o endereço completo para entrega da CNH.', inputEndereco);
+      return;
+    }
+
     let respostaInicial = '';
     try {
       respostaInicial = sessionStorage.getItem(CHAVE_RESPOSTA_INICIAL) || '';
@@ -252,6 +272,8 @@
       cpf: cpfFormatado,
       email: email,
       whatsapp: whatsappFormatado,
+      municipioNascimento: municipioNascimento,
+      enderecoCnh: enderecoCnh,
       diaLabel: diaLabel,
       whatsappNumero: (diaEscolhido && diaEscolhido.whatsappNumero) || config.WHATSAPP_NUMERO || '',
       simulado: modoDemo
@@ -283,6 +305,8 @@
       cpf: cpfFormatado,
       email: email,
       whatsapp: whatsappFormatado,
+      municipioNascimento: municipioNascimento,
+      enderecoCnh: enderecoCnh,
       data: (diaEscolhido && diaEscolhido.dataISO) || '',
       horario: ''
     };

@@ -51,6 +51,8 @@
     if (dados.cpf) linhas.push(['CPF', dados.cpf]);
     if (dados.email) linhas.push(['E-mail', dados.email]);
     if (dados.whatsapp) linhas.push(['WhatsApp', dados.whatsapp]);
+    if (dados.municipioNascimento) linhas.push(['Município de nascimento', dados.municipioNascimento]);
+    if (dados.enderecoCnh) linhas.push(['Endereço para CNH', dados.enderecoCnh]);
     if (dados.diaLabel) linhas.push(['Dia agendado', dados.diaLabel]);
 
     if (linhas.length > 0 && resumoBox) {

@@ -59,6 +59,8 @@ const CABECALHO_PLANILHA = [
   'CPF',
   'E-mail',
   'WhatsApp',
+  'Município de Nascimento',
+  'Endereço para Entrega da CNH',
   'Data Agendada',
   'Horário Agendado',
   'Confirmar no WhatsApp (1 clique)',
@@ -157,6 +159,8 @@ function doPost(e) {
     const email = limparTexto(payload.email || '', 160).toLowerCase();
     const whatsapp = limparTexto(payload.whatsapp || '', 20);
     const whatsappDigitos = whatsapp.replace(/\D/g, '');
+    const municipioNascimento = limparTexto(payload.municipioNascimento || '', 120);
+    const enderecoCnh = limparTexto(payload.enderecoCnh || '', 240);
     const dataStr = String(payload.data || '').trim();
     const horarioStr = String(payload.horario || '').trim();
 
@@ -201,6 +205,8 @@ function doPost(e) {
         'CPF: ' + (cpf || '-'),
         'E-mail: ' + (email || '-'),
         'WhatsApp: ' + (whatsapp || '-'),
+        'Município de nascimento: ' + (municipioNascimento || '-'),
+        'Endereço para entrega da CNH: ' + (enderecoCnh || '-'),
         'Trilha / Respostas: ' + (respostaInicial || '-')
       ].join('\n');
 
@@ -231,6 +237,8 @@ function doPost(e) {
         sanitizarCelula(cpf),
         sanitizarCelula(email),
         sanitizarCelula(whatsapp),
+        sanitizarCelula(municipioNascimento),
+        sanitizarCelula(enderecoCnh),
         formatarDataBR(dataFinalISO),
         sanitizarCelula(infoHorario),
         linkConfirmacaoWA,
@@ -289,6 +297,8 @@ function doPost(e) {
       'CPF: ' + (cpf || '-'),
       'E-mail: ' + (email || '-'),
       'WhatsApp: ' + (whatsapp || '-'),
+      'Município de nascimento: ' + (municipioNascimento || '-'),
+      'Endereço para entrega da CNH: ' + (enderecoCnh || '-'),
       'Primeira vez: ' + primeiraVez,
       'Trilha / Respostas: ' + (respostaInicial || '-')
     ].join('\n');
@@ -315,6 +325,8 @@ function doPost(e) {
       sanitizarCelula(cpf),
       sanitizarCelula(email),
       sanitizarCelula(whatsapp),
+      sanitizarCelula(municipioNascimento),
+      sanitizarCelula(enderecoCnh),
       formatarDataBR(dataStr),
       horarioStr,
       linkConfirmacaoWA,

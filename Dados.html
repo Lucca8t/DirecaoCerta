@@ -89,9 +89,38 @@
             name="whatsapp"
             inputmode="tel"
             autocomplete="tel"
-            enterkeyhint="done"
+            enterkeyhint="next"
             maxlength="15"
             placeholder="(11) 99999-9999"
+          >
+        </div>
+
+        <div class="campo-grupo">
+          <label class="campo-label" for="municipioNascimento">Município de nascimento <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="municipioNascimento"
+            name="municipioNascimento"
+            autocapitalize="words"
+            enterkeyhint="next"
+            maxlength="120"
+            placeholder="Ex.: Montanha - ES"
+            required
+          >
+        </div>
+
+        <div class="campo-grupo">
+          <label class="campo-label" for="enderecoCnh">Endereço para entrega da CNH <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="enderecoCnh"
+            name="enderecoCnh"
+            autocomplete="street-address"
+            autocapitalize="words"
+            enterkeyhint="done"
+            maxlength="240"
+            placeholder="Rua, número, complemento, bairro, cidade - UF, CEP"
+            required
           >
         </div>
 
