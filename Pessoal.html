@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Pessoal — Site da Empresa</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- COLOQUE SUA LOGO AQUI: ex.: <img src="assets/logo.png" alt="Logo da Empresa" class="logo-img"> -->
+      <a class="logo-texto" href="index.html">Nome da Empresa</a>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="container">
+    <section class="card" aria-labelledby="titulo-pagina">
+      <!-- EDITE AQUI: PÁGINA [Pessoal.html] -->
+      <h1 id="titulo-pagina">Uso Pessoal</h1>
+      <p class="subtitulo">
+        Escreva aqui as informações ou orientações desta etapa.
+      </p>
+
+      <!--
+        CONEXÕES DESTA PÁGINA:
+        - Avança para -> Dia.html
+        - Voltar para -> Tipo.html
+      -->
+      <div class="acoes-formulario">
+        <a class="btn btn-secundario" href="Tipo.html">Voltar</a>
+        <a
+          class="btn btn-primario"
+          href="Dia.html"
+          data-passo="Pessoal"
+          data-escolha="Continuar"
+        >
+          Continuar
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <!-- EDITE O RODAPÉ AQUI -->
+      <p>&copy; <span id="ano-atual">2026</span> Nome da Empresa. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="js/trilha.js"></script>
+</body>
+</html>

@@ -691,3 +691,10 @@ input[type="date"]:focus {
     gap: 0.6rem;
   }
 }
+
+.resumo-titulo-destaque {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  color: var(--cor-primaria);
+  font-weight: 700;
+}

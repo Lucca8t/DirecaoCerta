@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Tipo — Site da Empresa</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- COLOQUE SUA LOGO AQUI: ex.: <img src="assets/logo.png" alt="Logo da Empresa" class="logo-img"> -->
+      <a class="logo-texto" href="index.html">Nome da Empresa</a>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="container">
+    <section class="card" aria-labelledby="titulo-pagina">
+      <!-- EDITE AQUI: PÁGINA [Tipo.html] -->
+      <h1 id="titulo-pagina">Qual é o tipo?</h1>
+      <p class="subtitulo">
+        Escolha uma das opções abaixo para continuar.
+      </p>
+
+      <!--
+        CONEXÕES DESTA PÁGINA:
+        - Opção 1 -> Pessoal.html
+        - Opção 2 -> Profissional.html
+        - Voltar  -> Processo.html
+      -->
+      <div class="acoes-escolha">
+        <a
+          class="btn btn-primario btn-grande"
+          href="Pessoal.html"
+          data-passo="Tipo"
+          data-escolha="Pessoal"
+        >
+          Pessoal
+        </a>
+        <a
+          class="btn btn-secundario btn-grande"
+          href="Profissional.html"
+          data-passo="Tipo"
+          data-escolha="Profissional"
+        >
+          Profissional
+        </a>
+      </div>
+
+      <div class="acoes-formulario">
+        <a class="btn btn-secundario" href="Processo.html">Voltar</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <!-- EDITE O RODAPÉ AQUI -->
+      <p>&copy; <span id="ano-atual">2026</span> Nome da Empresa. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="js/trilha.js"></script>
+</body>
+</html>
