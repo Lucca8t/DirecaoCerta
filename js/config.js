@@ -24,5 +24,15 @@ window.SITE_CONFIG = {
   DURACAO_MINUTOS: 30,
 
   // Quantos dias à frente o cliente pode agendar
-  DIAS_MAXIMO_ANTECEDENCIA: 60
+  DIAS_MAXIMO_ANTECEDENCIA: 60,
+
+  // Número do WhatsApp da empresa para o botão "Não posso neste dia"
+  // Formato: 55 + DDD + número (apenas dígitos, sem espaços, traços ou parênteses)
+  WHATSAPP_NUMERO: '5511999999999',
+
+  // Mensagem pronta enviada no WhatsApp ({DIA} será trocado automaticamente pela data)
+  MENSAGEM_WHATSAPP_OUTRO_DIA: 'Olá! Não consigo comparecer no dia {DIA}. Podemos combinar outra data?',
+
+  // Mensagem exibida em Dia.html apenas enquanto o site estiver em Modo Demonstração
+  DIA_UNICO_MENSAGEM_DEMO: 'Atendimento das 09h às 12h • Vagas limitadas'
 };

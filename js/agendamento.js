@@ -3,6 +3,7 @@
   const CHAVE_RESPOSTA_INICIAL = 'direcaoCerta_respostaInicial';
   const CHAVE_TRILHA = 'direcaoCerta_trilha';
   const CHAVE_ORIGEM_DADOS = 'direcaoCerta_origemDados';
+  const CHAVE_DIA_ESCOLHIDO = 'direcaoCerta_diaEscolhido';
 
   const config = window.SITE_CONFIG || {
     APPS_SCRIPT_URL: '',
@@ -82,7 +83,7 @@
       if (!bruto) return null;
 
       const parsed = JSON.parse(bruto);
-      if (!parsed || !parsed.nome || !parsed.idade || !parsed.primeiraVez) {
+      if (!parsed || !parsed.nome) {
         return null;
       }
       return parsed;
@@ -97,6 +98,7 @@
       sessionStorage.removeItem(CHAVE_RESPOSTA_INICIAL);
       sessionStorage.removeItem(CHAVE_TRILHA);
       sessionStorage.removeItem(CHAVE_ORIGEM_DADOS);
+      sessionStorage.removeItem(CHAVE_DIA_ESCOLHIDO);
     } catch (err) {
       // Ignora erro caso storage esteja bloqueado
     }
@@ -344,13 +346,14 @@
 
     resumoConfirmacao.innerHTML = '';
 
-    const linhas = [
-      ['Nome', dadosCliente.nome],
-      ['Primeira vez', dadosCliente.primeiraVez],
-      ['Idade', dadosCliente.idade + ' anos'],
-      ['Data', formatarDataBR(dataStr)],
-      ['Horário', horario]
-    ];
+    const linhas = [['Nome', dadosCliente.nome]];
+
+    if (dadosCliente.cpf) linhas.push(['CPF', dadosCliente.cpf]);
+    if (dadosCliente.email) linhas.push(['E-mail', dadosCliente.email]);
+    if (dadosCliente.primeiraVez) linhas.push(['Primeira vez', dadosCliente.primeiraVez]);
+    if (dadosCliente.idade) linhas.push(['Idade', dadosCliente.idade + ' anos']);
+    linhas.push(['Data', formatarDataBR(dataStr)]);
+    linhas.push(['Horário', horario]);
 
     linhas.forEach(function (par) {
       const p = document.createElement('p');
@@ -380,7 +383,7 @@
 
   try {
     const origem = sessionStorage.getItem(CHAVE_ORIGEM_DADOS);
-    if (origem === 'Renovacao.html' || origem === 'Primeira.html') {
+    if (origem === 'Dados.html' || origem === 'Renovacao.html' || origem === 'Primeira.html') {
       const linkEtapa = document.getElementById('link-etapa-dados');
       const linkAlterar = document.getElementById('link-alterar-dados');
       const linkVoltar = document.getElementById('link-voltar-dados');
@@ -392,12 +395,12 @@
     // Ignora erro caso storage esteja bloqueado
   }
 
-  resumoTexto.textContent =
-    dadosCliente.nome +
-    ' • ' +
-    dadosCliente.idade +
-    ' anos • Primeira vez: ' +
-    dadosCliente.primeiraVez;
+  const partesResumo = [dadosCliente.nome];
+  if (dadosCliente.cpf) partesResumo.push('CPF: ' + dadosCliente.cpf);
+  if (dadosCliente.email) partesResumo.push(dadosCliente.email);
+  if (dadosCliente.idade) partesResumo.push(dadosCliente.idade + ' anos');
+  if (dadosCliente.primeiraVez) partesResumo.push('Primeira vez: ' + dadosCliente.primeiraVez);
+  resumoTexto.textContent = partesResumo.join(' • ');
   resumoCliente.hidden = false;
 
   configurarLimitesData();
@@ -410,11 +413,24 @@
     carregarHorariosParaData(inputData.value);
   });
 
-  // Pré-seleciona automaticamente o primeiro dia útil disponível
-  if (proximasDatas.length > 0) {
-    inputData.value = proximasDatas[0].iso;
-    sincronizarAtalhosData(proximasDatas[0].iso);
-    carregarHorariosParaData(proximasDatas[0].iso);
+  // Se o cliente confirmou um dia único em Dia.html, já pré-seleciona esse dia automaticamente
+  let dataInicial = proximasDatas.length > 0 ? proximasDatas[0].iso : '';
+  try {
+    const brutoDia = sessionStorage.getItem(CHAVE_DIA_ESCOLHIDO);
+    if (brutoDia) {
+      const diaSalvo = JSON.parse(brutoDia);
+      if (diaSalvo && typeof diaSalvo.dataISO === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(diaSalvo.dataISO)) {
+        dataInicial = diaSalvo.dataISO;
+      }
+    }
+  } catch (err) {
+    // Ignora erro caso storage esteja bloqueado
+  }
+
+  if (dataInicial) {
+    inputData.value = dataInicial;
+    sincronizarAtalhosData(dataInicial);
+    carregarHorariosParaData(dataInicial);
   }
 
   form.addEventListener('submit', async function (event) {
@@ -447,6 +463,8 @@
       primeiraVez: dadosCliente.primeiraVez,
       nome: dadosCliente.nome,
       idade: dadosCliente.idade,
+      cpf: dadosCliente.cpf || '',
+      email: dadosCliente.email || '',
       data: dataStr,
       horario: horarioSelecionado
     };

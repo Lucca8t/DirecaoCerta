@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1d4ed8">
-  <title>Dia — Site da Empresa</title>
+  <title>Dia disponível — Clinica Direção Certa</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,33 +13,61 @@
   <header class="site-header">
     <div class="container header-inner">
       <!-- COLOQUE SUA LOGO AQUI: ex.: <img src="assets/logo.png" alt="Logo da Empresa" class="logo-img"> -->
-      <a class="logo-texto" href="index.html">Nome da Empresa</a>
+      <a class="logo-texto" href="index.html">Clinica Direção Certa</a>
     </div>
   </header>
 
   <main id="conteudo-principal" class="container">
     <section class="card" aria-labelledby="titulo-pagina">
       <!-- EDITE AQUI: PÁGINA [Dia.html] -->
-      <h1 id="titulo-pagina">Escolha o dia</h1>
+      <h1 id="titulo-pagina">Confirme o agendamento abaixo</h1>
       <p class="subtitulo">
-        Escreva aqui as instruções ou opções de dia para o atendimento.
+        Confira a próxima data disponível e toque em uma das opções abaixo.
       </p>
 
-      <!--
-        CONEXÕES DESTA PÁGINA:
-        - Avança para -> Dados.html
-        - Voltar para -> Processo.html (troque o href se preferir voltar para outra página)
-      -->
+      <!-- Exibido apenas enquanto APPS_SCRIPT_URL estiver vazio em js/config.js -->
+      <div id="aviso-demo" class="aviso aviso-info" hidden>
+        <p>
+          <strong>Modo demonstração:</strong> a data exibida é automática de exemplo.
+          Conecte a planilha da empresa em <code>js/config.js</code> para atualizar direto do Google Sheets.
+        </p>
+      </div>
+
+      <!-- Exibido se a aba ConfigDia estiver marcada como Ativo = Não -->
+      <div id="aviso-indisponivel" class="aviso aviso-alerta" hidden>
+        <p>
+          <strong>Sem data aberta no momento.</strong>
+          Toque no botão abaixo para chamar no WhatsApp e saber quando abrirá o próximo dia.
+        </p>
+      </div>
+
+      <div id="aviso-erro-dia" class="aviso aviso-erro" role="alert" aria-live="assertive" hidden></div>
+
+      <!-- Botões verticais otimizados para toque no celular -->
+      <div class="acoes-escolha acoes-escolha-vertical">
+        <a
+          id="btn-confirmar-dia"
+          class="btn btn-primario btn-grande btn-com-subtitulo"
+          href="Dados.html"
+        >
+          <span id="titulo-dia">Carregando data disponível...</span>
+          <span id="subtitulo-dia" class="btn-subtitulo">Aguarde um instante</span>
+        </a>
+
+        <a
+          id="btn-nao-posso"
+          class="btn btn-secundario btn-grande btn-com-subtitulo"
+          href="https://wa.me/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Não posso neste dia</span>
+          <span id="subtitulo-nao-posso" class="btn-subtitulo">Falar no WhatsApp para combinar outra data</span>
+        </a>
+      </div>
+
       <div class="acoes-formulario">
         <a class="btn btn-secundario" href="Processo.html">Voltar</a>
-        <a
-          class="btn btn-primario"
-          href="Dados.html"
-          data-passo="Dia"
-          data-escolha="Continuar"
-        >
-          Continuar
-        </a>
       </div>
     </section>
   </main>
@@ -47,10 +75,11 @@
   <footer class="site-footer">
     <div class="container">
       <!-- EDITE O RODAPÉ AQUI -->
-      <p>&copy; <span id="ano-atual">2026</span> Nome da Empresa. Todos os direitos reservados.</p>
+      <p>&copy; <span id="ano-atual">2026</span> Clinica Direção Certa. Todos os direitos reservados.</p>
     </div>
   </footer>
 
-  <script src="js/trilha.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/dia.js"></script>
 </body>
 </html>

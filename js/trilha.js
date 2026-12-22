@@ -18,7 +18,16 @@
         }
       }
 
-      trilha.push(pagina + ': ' + escolha);
+      // Se a pessoa voltou e mudou a resposta do mesmo passo, substitui em vez de duplicar
+      const prefixo = pagina + ': ';
+      const idxExistente = trilha.findIndex(function (item) {
+        return typeof item === 'string' && item.indexOf(prefixo) === 0;
+      });
+      if (idxExistente !== -1) {
+        trilha = trilha.slice(0, idxExistente);
+      }
+
+      trilha.push(prefixo + escolha);
       sessionStorage.setItem(CHAVE_TRILHA, JSON.stringify(trilha));
       sessionStorage.setItem(CHAVE_RESPOSTA_INICIAL, trilha.join(' > '));
     } catch (err) {

@@ -2,7 +2,7 @@
  * Google Apps Script — Integração do Site com Google Sheets e Google Calendário
  *
  * COMO USAR (na conta Google da empresa):
- * 1. Crie uma Planilha no Google Sheets (ex.: "Agendamentos - Nome da Empresa").
+ * 1. Crie uma Planilha no Google Sheets (ex.: "Agendamentos - Clinica Direção Certa").
  * 2. No menu da planilha, clique em: Extensões > Apps Script.
  * 3. Apague o código que vier lá e cole TODO este arquivo.
  * 4. Ajuste o objeto CONFIG abaixo (se quiser mudar dias, horários ou duração).
@@ -14,8 +14,11 @@
  */
 
 const CONFIG = {
-  // Nome da aba criada automaticamente na planilha
+  // Nome da aba criada automaticamente na planilha para os agendamentos
   SHEET_NAME: 'Agendamentos',
+
+  // Nome da aba criada automaticamente para definir o ÚNICO dia disponível por vez
+  SHEET_CONFIG_DIA: 'ConfigDia',
 
   // Use 'primary' para o Google Calendário principal da conta da empresa,
   // ou cole o ID de uma agenda secundária específica.
@@ -38,7 +41,13 @@ const CONFIG = {
   DURACAO_MINUTOS: 30,
 
   // Prefixo do título do evento criado no Google Calendário
-  TITULO_EVENTO_PREFIXO: 'Agendamento - '
+  TITULO_EVENTO_PREFIXO: 'Agendamento - ',
+
+  // Nome da empresa usado no e-mail automático de confirmação
+  NOME_EMPRESA: 'Clinica Direção Certa',
+
+  // Se true, envia automaticamente um e-mail de confirmação para o cliente (grátis pelo Gmail)
+  ENVIAR_EMAIL_CONFIRMACAO: true
 };
 
 const CABECALHO_PLANILHA = [
@@ -47,19 +56,47 @@ const CABECALHO_PLANILHA = [
   'Primeira Vez',
   'Nome',
   'Idade',
+  'CPF',
+  'E-mail',
+  'WhatsApp',
   'Data Agendada',
   'Horário Agendado',
+  'Confirmar no WhatsApp (1 clique)',
   'ID do Evento'
 ];
 
+const CABECALHO_CONFIG_DIA = [
+  'Data disponível (DD/MM/AAAA)',
+  'Mensagem principal',
+  'Mensagem extra',
+  'WhatsApp da empresa (55DDDNUMERO)',
+  'Ativo (Sim ou Não)'
+];
+
+const NOMES_DIAS_SEMANA = [
+  'Domingo',
+  'Segunda-feira',
+  'Terça-feira',
+  'Quarta-feira',
+  'Quinta-feira',
+  'Sexta-feira',
+  'Sábado'
+];
+
 /**
- * Endpoint GET: devolve APENAS a lista de horários livres de uma data.
- * Nunca expõe nomes de clientes, títulos de eventos ou linhas da planilha.
+ * Endpoint GET:
+ * - ?action=dia      -> devolve o ÚNICO dia disponível configurado na aba ConfigDia.
+ * - ?action=horarios -> devolve APENAS a lista de horários livres de uma data.
+ * Nunca expõe nomes de clientes, títulos de eventos ou linhas da aba Agendamentos.
  */
 function doGet(e) {
   try {
     const params = (e && e.parameter) || {};
     const action = params.action || '';
+
+    if (action === 'dia') {
+      return responderJSON(lerConfigDia());
+    }
 
     if (action !== 'horarios') {
       return responderJSON({ ok: true, mensagem: 'API de agendamento ativa.' });
@@ -111,23 +148,103 @@ function doPost(e) {
       return responderJSON({ ok: false, mensagem: 'Dados enviados em formato inválido.' });
     }
 
-    const respostaInicial = limparTexto(payload.respostaInicial || '', 20);
+    const respostaInicial = limparTexto(payload.respostaInicial || '', 300);
     const primeiraVez = limparTexto(payload.primeiraVez || '', 10);
     const nome = limparTexto(payload.nome || '', 120);
-    const idade = Number(payload.idade);
+    const temIdade = payload.idade !== '' && payload.idade !== null && payload.idade !== undefined;
+    const idade = temIdade ? Number(payload.idade) : '';
+    const cpf = limparTexto(payload.cpf || '', 14);
+    const email = limparTexto(payload.email || '', 160).toLowerCase();
+    const whatsapp = limparTexto(payload.whatsapp || '', 20);
+    const whatsappDigitos = whatsapp.replace(/\D/g, '');
     const dataStr = String(payload.data || '').trim();
     const horarioStr = String(payload.horario || '').trim();
 
-    if (primeiraVez !== 'Sim' && primeiraVez !== 'Não') {
-      return responderJSON({ ok: false, mensagem: 'Informe se é a primeira vez (Sim ou Não).' });
+    if (primeiraVez && primeiraVez !== 'Sim' && primeiraVez !== 'Não') {
+      return responderJSON({ ok: false, mensagem: 'Valor inválido para primeira vez (Sim ou Não).' });
     }
 
     if (nome.length < 2) {
       return responderJSON({ ok: false, mensagem: 'Nome inválido.' });
     }
 
-    if (!Number.isInteger(idade) || idade < 1 || idade > 120) {
+    if (temIdade && (!Number.isInteger(idade) || idade < 1 || idade > 120)) {
       return responderJSON({ ok: false, mensagem: 'Idade inválida.' });
+    }
+
+    if (cpf && cpf.replace(/\D/g, '').length !== 11) {
+      return responderJSON({ ok: false, mensagem: 'CPF inválido.' });
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return responderJSON({ ok: false, mensagem: 'E-mail inválido.' });
+    }
+
+    if (whatsapp && whatsappDigitos.length !== 10 && whatsappDigitos.length !== 11) {
+      return responderJSON({ ok: false, mensagem: 'WhatsApp inválido.' });
+    }
+
+    const modoDiaUnico = Boolean(payload.modoDiaUnico) || !horarioStr;
+
+    if (modoDiaUnico) {
+      const configDia = lerConfigDia();
+      const dataFinalISO = validarDataStr(dataStr) ? dataStr : configDia.dataISO || '';
+      if (!dataFinalISO) {
+        return responderJSON({ ok: false, mensagem: 'Não há data disponível configurada no momento.' });
+      }
+
+      const dataDiaObj = criarDataHoraNoFuso(dataFinalISO, '12:00');
+      const tituloDiaUnico = CONFIG.TITULO_EVENTO_PREFIXO + nome;
+      const descricaoDiaUnico = [
+        'Agendamento feito pelo site (Dia único).',
+        'Nome: ' + nome,
+        'CPF: ' + (cpf || '-'),
+        'E-mail: ' + (email || '-'),
+        'WhatsApp: ' + (whatsapp || '-'),
+        'Trilha / Respostas: ' + (respostaInicial || '-')
+      ].join('\n');
+
+      lock.waitLock(10000);
+      lockAdquirido = true;
+
+      const calendarioDia = obterCalendario();
+      const eventoDia = calendarioDia.createAllDayEvent(tituloDiaUnico, dataDiaObj, {
+        description: descricaoDiaUnico
+      });
+
+      const abaDia = obterOuCriarAba();
+      const agoraFmt = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'dd/MM/yyyy HH:mm:ss');
+      const infoHorario = configDia.mensagemPrincipal || 'Dia único';
+      const linkConfirmacaoWA = gerarLinkWhatsAppCliente(
+        whatsappDigitos,
+        nome,
+        formatarDataBR(dataFinalISO),
+        infoHorario
+      );
+
+      abaDia.appendRow([
+        agoraFmt,
+        sanitizarCelula(respostaInicial),
+        sanitizarCelula(primeiraVez),
+        sanitizarCelula(nome),
+        idade,
+        sanitizarCelula(cpf),
+        sanitizarCelula(email),
+        sanitizarCelula(whatsapp),
+        formatarDataBR(dataFinalISO),
+        sanitizarCelula(infoHorario),
+        linkConfirmacaoWA,
+        eventoDia.getId()
+      ]);
+
+      enviarEmailConfirmacaoSeAtivo(email, nome, formatarDataBR(dataFinalISO), infoHorario);
+
+      return responderJSON({
+        ok: true,
+        mensagem: 'Agendamento confirmado com sucesso!',
+        data: dataFinalISO,
+        dataFormatada: formatarDataBR(dataFinalISO)
+      });
     }
 
     if (!validarDataStr(dataStr) || !validarHorarioStr(horarioStr)) {
@@ -169,8 +286,11 @@ function doPost(e) {
       'Agendamento feito pelo site.',
       'Nome: ' + nome,
       'Idade: ' + idade,
+      'CPF: ' + (cpf || '-'),
+      'E-mail: ' + (email || '-'),
+      'WhatsApp: ' + (whatsapp || '-'),
       'Primeira vez: ' + primeiraVez,
-      'Resposta inicial: ' + (respostaInicial || '-')
+      'Trilha / Respostas: ' + (respostaInicial || '-')
     ].join('\n');
 
     const evento = calendario.createEvent(tituloEvento, slotInicio, slotFim, {
@@ -179,6 +299,12 @@ function doPost(e) {
 
     const aba = obterOuCriarAba();
     const agoraFormatado = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'dd/MM/yyyy HH:mm:ss');
+    const linkConfirmacaoWA = gerarLinkWhatsAppCliente(
+      whatsappDigitos,
+      nome,
+      formatarDataBR(dataStr),
+      horarioStr
+    );
 
     aba.appendRow([
       agoraFormatado,
@@ -186,8 +312,12 @@ function doPost(e) {
       sanitizarCelula(primeiraVez),
       sanitizarCelula(nome),
       idade,
+      sanitizarCelula(cpf),
+      sanitizarCelula(email),
+      sanitizarCelula(whatsapp),
       formatarDataBR(dataStr),
       horarioStr,
+      linkConfirmacaoWA,
       evento.getId()
     ]);
 
@@ -215,9 +345,132 @@ function doPost(e) {
  */
 function testarPermissoes() {
   const aba = obterOuCriarAba();
+  const abaConfig = obterOuCriarAbaConfigDia();
   const calendario = obterCalendario();
   Logger.log('Planilha OK: ' + aba.getName());
+  Logger.log('ConfigDia OK: ' + abaConfig.getName());
   Logger.log('Calendário OK: ' + calendario.getName());
+}
+
+function gerarLinkWhatsAppCliente(digitos, nome, dataBR, infoHorario) {
+  if (!digitos || (digitos.length !== 10 && digitos.length !== 11)) {
+    return '';
+  }
+  const numeroCompleto = digitos.indexOf('55') === 0 ? digitos : '55' + digitos;
+  const empresa = CONFIG.NOME_EMPRESA || 'nossa clínica';
+  const partes = [
+    'Olá, ' + nome + '!',
+    'Seu agendamento na ' + empresa + ' foi confirmado para o dia ' + dataBR + '.'
+  ];
+  if (infoHorario) {
+    partes.push(infoHorario + '.');
+  }
+  partes.push('Qualquer dúvida, estamos à disposição por aqui!');
+  const mensagem = partes.join(' ');
+  return 'https://wa.me/' + numeroCompleto + '?text=' + encodeURIComponent(mensagem);
+}
+
+function enviarEmailConfirmacaoSeAtivo(email, nome, dataBR, infoHorario) {
+  if (!CONFIG.ENVIAR_EMAIL_CONFIRMACAO || !email) return;
+  try {
+    const assunto = 'Agendamento confirmado — ' + (CONFIG.NOME_EMPRESA || 'Empresa');
+    const corpo = [
+      'Olá, ' + nome + '!',
+      '',
+      'Seu agendamento foi concluído com sucesso.',
+      'Data: ' + dataBR,
+      infoHorario ? 'Informações: ' + infoHorario : '',
+      '',
+      'Qualquer dúvida, entre em contato conosco pelo WhatsApp.',
+      '',
+      'Atenciosamente,',
+      CONFIG.NOME_EMPRESA || 'Equipe'
+    ]
+      .filter(function (linha) {
+        return linha !== null;
+      })
+      .join('\n');
+
+    MailApp.sendEmail(email, assunto, corpo);
+  } catch (err) {
+    // Não interrompe o agendamento se o envio de e-mail falhar
+  }
+}
+
+function obterOuCriarAbaConfigDia() {
+  const planilha = SpreadsheetApp.getActiveSpreadsheet();
+  let aba = planilha.getSheetByName(CONFIG.SHEET_CONFIG_DIA);
+  if (!aba) {
+    aba = planilha.insertSheet(CONFIG.SHEET_CONFIG_DIA);
+    aba.appendRow(CABECALHO_CONFIG_DIA);
+    aba.getRange(1, 1, 1, CABECALHO_CONFIG_DIA.length).setFontWeight('bold');
+    aba.setFrozenRows(1);
+
+    const amanha = new Date();
+    amanha.setDate(amanha.getDate() + 1);
+    const dataExemplo = Utilities.formatDate(amanha, CONFIG.TIMEZONE, 'dd/MM/yyyy');
+    aba.appendRow([
+      dataExemplo,
+      'Atendimento das 09h às 12h',
+      'Vagas limitadas — chegue 10 min antes',
+      '',
+      'Sim'
+    ]);
+  }
+  return aba;
+}
+
+function lerConfigDia() {
+  const aba = obterOuCriarAbaConfigDia();
+  if (aba.getLastRow() < 2) {
+    return { ok: true, ativo: false };
+  }
+
+  const linha = aba.getRange(2, 1, 1, 5).getValues()[0];
+  const rawData = linha[0];
+  const mensagemPrincipal = limparTexto(linha[1], 160);
+  const mensagemExtra = limparTexto(linha[2], 160);
+  const whatsappNumero = String(linha[3] || '').replace(/\D/g, '');
+  const ativoTexto = String(linha[4] || '').trim().toLowerCase();
+  const ativo = ativoTexto === 'sim' || ativoTexto === 's' || ativoTexto === 'true' || ativoTexto === '1';
+
+  let dataISO = '';
+  let dataFormatada = '';
+
+  if (rawData instanceof Date && !isNaN(rawData.getTime())) {
+    dataISO = Utilities.formatDate(rawData, CONFIG.TIMEZONE, 'yyyy-MM-dd');
+    dataFormatada = Utilities.formatDate(rawData, CONFIG.TIMEZONE, 'dd/MM/yyyy');
+  } else {
+    const str = String(rawData || '').trim();
+    const matchBR = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (matchBR) {
+      dataISO = matchBR[3] + '-' + matchBR[2] + '-' + matchBR[1];
+      dataFormatada = str;
+    } else if (validarDataStr(str)) {
+      dataISO = str;
+      dataFormatada = formatarDataBR(str);
+    }
+  }
+
+  if (!ativo || !dataISO) {
+    return {
+      ok: true,
+      ativo: false,
+      whatsappNumero: whatsappNumero
+    };
+  }
+
+  const idxSemana = obterDiaSemana(dataISO);
+  return {
+    ok: true,
+    ativo: true,
+    dataISO: dataISO,
+    dataFormatada: dataFormatada,
+    diaSemana: NOMES_DIAS_SEMANA[idxSemana] || '',
+    mensagemPrincipal: mensagemPrincipal,
+    mensagemExtra: mensagemExtra,
+    whatsappNumero: whatsappNumero
+  };
 }
 
 function obterCalendario() {
