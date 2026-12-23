@@ -851,3 +851,350 @@ function responderJSON(objeto) {
     ContentService.MimeType.JSON
   );
 }
+
+/* ==========================================================================
+ * MENU INTERNO DA PLANILHA — EXPORTAR E IMPORTAR CSV (BACKUP / ATUALIZAÇÃO)
+ * Fica disponível direto dentro do Google Sheets (menu "Direção Certa"),
+ * sem expor nenhum dado pessoal na internet.
+ * ========================================================================== */
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Direção Certa')
+    .addItem('Exportar Agendamentos (CSV)', 'exportarAgendamentosCSV')
+    .addItem('Exportar ConfigDia (CSV)', 'exportarConfigDiaCSV')
+    .addSeparator()
+    .addItem('Importar Agendamentos (CSV)', 'abrirModalImportarAgendamentos')
+    .addItem('Importar ConfigDia (CSV)', 'abrirModalImportarConfigDia')
+    .addToUi();
+}
+
+function exportarAgendamentosCSV() {
+  const aba = obterOuCriarAba();
+  const dataHoje = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  abrirModalExportacaoCSV(aba, 'agendamentos-' + dataHoje + '.csv', 'Exportar Agendamentos');
+}
+
+function exportarConfigDiaCSV() {
+  const aba = obterOuCriarAbaConfigDia();
+  const dataHoje = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  abrirModalExportacaoCSV(aba, 'config-dia-' + dataHoje + '.csv', 'Exportar ConfigDia');
+}
+
+function abrirModalImportarAgendamentos() {
+  const html = HtmlService.createHtmlOutput(criarHtmlModalImportacao('agendamentos'))
+    .setWidth(460)
+    .setHeight(320);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Importar Agendamentos (CSV)');
+}
+
+function abrirModalImportarConfigDia() {
+  const html = HtmlService.createHtmlOutput(criarHtmlModalImportacao('configdia'))
+    .setWidth(460)
+    .setHeight(260);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Importar ConfigDia (CSV)');
+}
+
+function abrirModalExportacaoCSV(aba, nomeArquivo, titulo) {
+  const ultimaLinha = aba.getLastRow();
+  const ultimaColuna = aba.getLastColumn();
+  const linhas =
+    ultimaLinha > 0 && ultimaColuna > 0
+      ? aba.getRange(1, 1, ultimaLinha, ultimaColuna).getDisplayValues()
+      : [];
+
+  const csvConteudo = '\uFEFF' + converterLinhasParaCSV(linhas);
+  const csvBase64 = Utilities.base64Encode(csvConteudo, Utilities.Charset.UTF_8);
+  const nomeSeguro = nomeArquivo.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  const htmlString =
+    '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+    '<style>' +
+    'body{font-family:Arial,sans-serif;padding:12px;color:#1f2937;font-size:14px;}' +
+    'p{margin:0 0 12px;}' +
+    '.btn{display:inline-block;padding:10px 16px;background:#1d4ed8;color:#fff;border:0;border-radius:6px;cursor:pointer;text-decoration:none;font-weight:bold;}' +
+    '.btn:hover{background:#1e40af;}' +
+    '.info{color:#4b5563;font-size:12px;margin-top:10px;}' +
+    '</style></head><body>' +
+    '<p>Arquivo pronto com <strong>' + Math.max(0, linhas.length - 1) + '</strong> registro(s).</p>' +
+    '<a id="dl" class="btn" href="data:text/csv;charset=utf-8;base64,' + csvBase64 + '" download="' + nomeSeguro + '">Baixar ' + nomeSeguro + '</a>' +
+    '<p class="info">Compatível com Excel, LibreOffice e com a importação deste próprio sistema.</p>' +
+    '<script>setTimeout(function(){document.getElementById("dl").click();},200);</script>' +
+    '</body></html>';
+
+  const html = HtmlService.createHtmlOutput(htmlString).setWidth(420).setHeight(180);
+  SpreadsheetApp.getUi().showModalDialog(html, titulo);
+}
+
+function criarHtmlModalImportacao(tipo) {
+  const isAgendamentos = tipo === 'agendamentos';
+  const funcaoServidor = isAgendamentos ? 'importarAgendamentosCSV' : 'importarConfigDiaCSV';
+
+  const blocoModo = isAgendamentos
+    ? '<div style="margin:12px 0;">' +
+      '<label style="display:block;margin-bottom:6px;"><input type="radio" name="modo" value="mesclar" checked> <strong>Adicionar sem duplicar</strong> (recomendado)</label>' +
+      '<label style="display:block;"><input type="radio" name="modo" value="substituir"> Substituir todos os agendamentos atuais</label>' +
+      '</div>'
+    : '<p style="font-size:13px;color:#4b5563;">A linha 2 da aba <strong>ConfigDia</strong> será atualizada com os valores do CSV.</p>';
+
+  return (
+    '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+    '<style>' +
+    'body{font-family:Arial,sans-serif;padding:12px;color:#1f2937;font-size:14px;}' +
+    'input[type=file]{width:100%;margin:8px 0 12px;}' +
+    '.btn{padding:10px 16px;background:#1d4ed8;color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:bold;}' +
+    '.btn:disabled{opacity:0.6;cursor:not-allowed;}' +
+    '#status{margin-top:12px;font-size:13px;line-height:1.4;}' +
+    '.ok{color:#065f46;font-weight:bold;}.erro{color:#991b1b;font-weight:bold;}' +
+    '</style></head><body>' +
+    '<label><strong>Escolha o arquivo CSV:</strong></label>' +
+    '<input type="file" id="arquivo" accept=".csv,text/csv">' +
+    blocoModo +
+    '<button id="btn" class="btn">Importar agora</button>' +
+    '<div id="status"></div>' +
+    '<script>' +
+    'document.getElementById("btn").addEventListener("click", function(){' +
+    '  var inp = document.getElementById("arquivo");' +
+    '  var st = document.getElementById("status");' +
+    '  var btn = document.getElementById("btn");' +
+    '  if(!inp.files || !inp.files[0]){ st.innerHTML = "<span class=erro>Selecione um arquivo .csv primeiro.</span>"; return; }' +
+    '  var modoEl = document.querySelector("input[name=modo]:checked");' +
+    '  var modo = modoEl ? modoEl.value : "mesclar";' +
+    '  var reader = new FileReader();' +
+    '  btn.disabled = true; st.textContent = "Importando...";' +
+    '  reader.onload = function(e){' +
+    '    var texto = e.target.result || "";' +
+    '    google.script.run' +
+    '      .withSuccessHandler(function(res){' +
+    '        btn.disabled = false;' +
+    '        if(res && res.ok){ st.innerHTML = "<span class=ok>" + res.mensagem + "</span>"; }' +
+    '        else { st.innerHTML = "<span class=erro>" + ((res && res.mensagem) || "Erro ao importar.") + "</span>"; }' +
+    '      })' +
+    '      .withFailureHandler(function(err){' +
+    '        btn.disabled = false;' +
+    '        st.innerHTML = "<span class=erro>Falha: " + (err && err.message ? err.message : err) + "</span>";' +
+    '      })' +
+    '      .' + funcaoServidor + '(texto, modo);' +
+    '  };' +
+    '  reader.readAsText(inp.files[0], "UTF-8");' +
+    '});' +
+    '</script></body></html>'
+  );
+}
+
+function importarAgendamentosCSV(conteudoCSV, modo) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const tabela = parsearCSV(conteudoCSV);
+    if (tabela.length < 2) {
+      return { ok: false, mensagem: 'O CSV não possui linhas de dados para importar.' };
+    }
+
+    const cabecalhoCSV = tabela[0].map(function (c) {
+      return normalizarChaveCabecalho(c);
+    });
+    const cabecalhoDestino = CABECALHO_PLANILHA.map(normalizarChaveCabecalho);
+    const mapaIndices = cabecalhoDestino.map(function (nomeCol) {
+      return cabecalhoCSV.indexOf(nomeCol);
+    });
+
+    if (mapaIndices.every(function (idx) { return idx === -1; })) {
+      return {
+        ok: false,
+        mensagem: 'Nenhuma coluna conhecida foi encontrada no CSV. Use um arquivo exportado deste sistema.'
+      };
+    }
+
+    const aba = obterOuCriarAba();
+    const modoFinal = modo === 'substituir' ? 'substituir' : 'mesclar';
+
+    const chavesExistentes = {};
+    if (modoFinal === 'mesclar' && aba.getLastRow() >= 2) {
+      const atuais = aba.getRange(2, 1, aba.getLastRow() - 1, CABECALHO_PLANILHA.length).getDisplayValues();
+      atuais.forEach(function (linha) {
+        chavesExistentes[gerarChaveDuplicidade(linha)] = true;
+      });
+    }
+
+    const novasLinhas = [];
+    let ignorados = 0;
+
+    for (let i = 1; i < tabela.length; i++) {
+      const rowCSV = tabela[i];
+      const temConteudo = rowCSV.some(function (v) { return String(v || '').trim() !== ''; });
+      if (!temConteudo) continue;
+
+      const linhaConvertida = mapaIndices.map(function (idxOrigem) {
+        const valor = idxOrigem !== -1 && idxOrigem < rowCSV.length ? rowCSV[idxOrigem] : '';
+        return sanitizarCelula(valor);
+      });
+
+      const chave = gerarChaveDuplicidade(linhaConvertida);
+      if (modoFinal === 'mesclar' && chavesExistentes[chave]) {
+        ignorados++;
+        continue;
+      }
+      chavesExistentes[chave] = true;
+      novasLinhas.push(linhaConvertida);
+    }
+
+    if (modoFinal === 'substituir') {
+      if (aba.getLastRow() >= 2) {
+        aba.deleteRows(2, aba.getLastRow() - 1);
+      }
+      aba.getRange(1, 1, 1, CABECALHO_PLANILHA.length).setValues([CABECALHO_PLANILHA]).setFontWeight('bold');
+    }
+
+    if (novasLinhas.length > 0) {
+      const linhaInicio = aba.getLastRow() + 1;
+      const intervalo = aba.getRange(linhaInicio, 1, novasLinhas.length, CABECALHO_PLANILHA.length);
+      // Mantém CPF, WhatsApp e datas exatamente como no CSV (evita perda de zeros à esquerda)
+      intervalo.setNumberFormat('@');
+      intervalo.setValues(novasLinhas);
+    }
+
+    return {
+      ok: true,
+      importados: novasLinhas.length,
+      ignorados: ignorados,
+      mensagem:
+        'Concluído! ' +
+        novasLinhas.length +
+        ' registro(s) importado(s)' +
+        (ignorados > 0 ? ', ' + ignorados + ' duplicado(s) ignorado(s).' : '.')
+    };
+  } catch (err) {
+    return { ok: false, mensagem: 'Erro ao processar CSV: ' + (err && err.message ? err.message : err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function importarConfigDiaCSV(conteudoCSV) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const tabela = parsearCSV(conteudoCSV);
+    if (tabela.length < 2) {
+      return { ok: false, mensagem: 'O CSV de ConfigDia precisa ter cabeçalho e pelo menos 1 linha de dados.' };
+    }
+
+    const cabecalhoCSV = tabela[0].map(normalizarChaveCabecalho);
+    const cabecalhoDestino = CABECALHO_CONFIG_DIA.map(normalizarChaveCabecalho);
+    const rowCSV = tabela[1];
+
+    const linhaConvertida = cabecalhoDestino.map(function (nomeCol) {
+      const idx = cabecalhoCSV.indexOf(nomeCol);
+      return idx !== -1 && idx < rowCSV.length ? sanitizarCelula(rowCSV[idx]) : '';
+    });
+
+    const aba = obterOuCriarAbaConfigDia();
+    aba.getRange(1, 1, 1, CABECALHO_CONFIG_DIA.length).setValues([CABECALHO_CONFIG_DIA]).setFontWeight('bold');
+    const intervalo = aba.getRange(2, 1, 1, CABECALHO_CONFIG_DIA.length);
+    intervalo.setNumberFormat('@');
+    intervalo.setValues([linhaConvertida]);
+
+    return {
+      ok: true,
+      mensagem: 'ConfigDia atualizada com sucesso!'
+    };
+  } catch (err) {
+    return { ok: false, mensagem: 'Erro ao importar ConfigDia: ' + (err && err.message ? err.message : err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function normalizarChaveCabecalho(texto) {
+  return String(texto || '').replace(/^\uFEFF/, '').trim().toLowerCase();
+}
+
+function gerarChaveDuplicidade(linha) {
+  // Índice 14 = ID do Evento; 0 = Data/Hora; 4 = Nome; 6 = CPF; 11 = Data Agendada
+  const idEvento = String(linha[14] || '').trim();
+  if (idEvento) {
+    return 'EVT|' + idEvento;
+  }
+  return [
+    String(linha[0] || '').trim(),
+    String(linha[6] || '').replace(/\D/g, ''),
+    String(linha[11] || '').trim(),
+    String(linha[4] || '').trim().toLowerCase()
+  ].join('|');
+}
+
+function converterLinhasParaCSV(linhas) {
+  return linhas
+    .map(function (linha) {
+      return linha
+        .map(function (celula) {
+          const texto = String(celula === null || celula === undefined ? '' : celula);
+          if (/[",\r\n;]/.test(texto)) {
+            return '"' + texto.replace(/"/g, '""') + '"';
+          }
+          return texto;
+        })
+        .join(',');
+    })
+    .join('\r\n');
+}
+
+function parsearCSV(texto) {
+  const limpo = String(texto || '').replace(/^\uFEFF/, '');
+  if (!limpo.trim()) return [];
+
+  // Detecta automaticamente vírgula ou ponto-e-vírgula (comum no Excel em português)
+  const primeiraLinha = limpo.split(/\r?\n/, 1)[0] || '';
+  const qtdPontoVirgula = (primeiraLinha.match(/;/g) || []).length;
+  const qtdVirgula = (primeiraLinha.match(/,/g) || []).length;
+  const delimitador = qtdPontoVirgula > qtdVirgula ? ';' : ',';
+
+  const linhas = [];
+  let linhaAtual = [];
+  let campoAtual = '';
+  let dentroDeAspas = false;
+
+  for (let i = 0; i < limpo.length; i++) {
+    const ch = limpo.charAt(i);
+    const prox = i + 1 < limpo.length ? limpo.charAt(i + 1) : '';
+
+    if (dentroDeAspas) {
+      if (ch === '"' && prox === '"') {
+        campoAtual += '"';
+        i++;
+      } else if (ch === '"') {
+        dentroDeAspas = false;
+      } else {
+        campoAtual += ch;
+      }
+    } else if (ch === '"') {
+      dentroDeAspas = true;
+    } else if (ch === delimitador) {
+      linhaAtual.push(campoAtual);
+      campoAtual = '';
+    } else if (ch === '\r' && prox === '\n') {
+      linhaAtual.push(campoAtual);
+      linhas.push(linhaAtual);
+      linhaAtual = [];
+      campoAtual = '';
+      i++;
+    } else if (ch === '\n' || ch === '\r') {
+      linhaAtual.push(campoAtual);
+      linhas.push(linhaAtual);
+      linhaAtual = [];
+      campoAtual = '';
+    } else {
+      campoAtual += ch;
+    }
+  }
+
+  if (campoAtual !== '' || linhaAtual.length > 0) {
+    linhaAtual.push(campoAtual);
+    linhas.push(linhaAtual);
+  }
+
+  return linhas.filter(function (row) {
+    return row.some(function (v) { return String(v || '').trim() !== ''; });
+  });
+}
