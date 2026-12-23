@@ -8,7 +8,7 @@ window.SITE_CONFIG = {
   // Cole aqui a URL pública gerada ao implantar o Google Apps Script como App da Web
   // (exemplo: "https://script.google.com/macros/s/SEU_ID/exec").
   // Enquanto estiver vazio "", a página de agendamento funciona em MODO DEMONSTRAÇÃO.
-  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbw5vNDPwzd7uZ3Vzjbgv8NFkjmtAE55HxMx0QaHHyyOW73diVbk1GIiCjdb24V0QfraBg/exec',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwWTpciMkW_dTl1Zdytr0SkDojP_CE5ewv4L3G72jNb26m8x63OEItBcDTJKXL_o1bG/exec',
 
   // Dias da semana com atendimento: 0 = domingo, 1 = segunda ... 6 = sábado
   DIAS_ATENDIMENTO: [1, 2, 3, 4, 5],
